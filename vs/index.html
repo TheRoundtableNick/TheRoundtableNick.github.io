@@ -1,0 +1,335 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Head to head — UltraRunTrack</title>
+<meta name="description" content="Put any two ultrarunners side by side across every race they have both run. Built from 39,000 finishes going back to 1994. Free, no account.">
+<meta property="og:image" content="https://ultraruntrack.com/og.png">
+<link rel="canonical" href="https://ultraruntrack.com/vs/">
+<meta name="theme-color" content="#f7f2ea">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/urt.css">
+<style>
+.vw{max-width:940px;margin:0 auto;padding:0 20px 90px}
+.vhead{padding:46px 0 6px}
+.vhead h1{font-family:var(--display);font-size:clamp(30px,5vw,52px);line-height:1.03;
+  letter-spacing:-.035em;margin:0 0 10px}
+.vhead p{font-size:16px;color:var(--ink-2);max-width:62ch;margin:0}
+
+/* the picker */
+.vpick{display:grid;grid-template-columns:1fr auto 1fr;gap:14px;align-items:start;margin:26px 0 8px}
+.vpick .vmid{align-self:center;font-family:var(--mono);font-size:11px;letter-spacing:2px;
+  color:var(--ink-3);padding-top:12px}
+.vslot{position:relative}
+.vslot input{width:100%;box-sizing:border-box;background:var(--panel);
+  border:1px solid var(--line-2);border-radius:11px;padding:13px 15px;font-size:15px;
+  color:var(--ink);font-family:inherit}
+.vslot input:focus{outline:none;border-color:var(--acc)}
+.vres{position:absolute;z-index:20;left:0;right:0;top:calc(100% + 5px);background:var(--panel);
+  border:1px solid var(--line-2);border-radius:11px;max-height:260px;overflow:auto;
+  box-shadow:0 12px 30px rgba(20,29,38,.13)}
+.vres button{display:block;width:100%;text-align:left;background:none;border:0;
+  padding:10px 14px;cursor:pointer;font:inherit;color:var(--ink);border-bottom:1px solid var(--line)}
+.vres button:last-child{border-bottom:0}
+.vres button:hover,.vres button:focus{background:#fdf4ea;outline:none}
+.vres b{font-weight:600}
+.vres s{text-decoration:none;color:var(--ink-3);font-family:var(--mono);font-size:11px;
+  margin-left:7px}
+
+/* the verdict */
+.vverdict{margin:34px 0 6px;padding:26px 26px 24px;background:var(--panel);
+  border:1px solid var(--line);border-radius:16px;box-shadow:var(--sh-1)}
+.vscore{display:grid;grid-template-columns:1fr auto 1fr;gap:16px;align-items:center}
+.vname{font-family:var(--display);font-size:clamp(18px,2.6vw,25px);line-height:1.12;
+  letter-spacing:-.02em;margin:0}
+.vname a{color:var(--ink);text-decoration:none;border-bottom:2px solid transparent}
+.vname a:hover{border-bottom-color:var(--acc)}
+.vmeta{font-family:var(--mono);font-size:10.5px;letter-spacing:.8px;text-transform:uppercase;
+  color:var(--ink-3);margin:7px 0 0}
+.vtally{font-family:var(--display);font-size:clamp(30px,6vw,54px);letter-spacing:-.03em;
+  line-height:1;text-align:center;white-space:nowrap}
+.vtally .w{color:var(--acc)}
+.vtally .d{color:var(--ink-3);font-size:.5em;vertical-align:middle;padding:0 6px}
+.vright{text-align:right}
+.vsum{font-size:15.5px;color:var(--ink-2);margin:20px 0 0;line-height:1.55;
+  border-top:1px solid var(--line);padding-top:16px}
+.vsum b{color:var(--ink)}
+
+/* shared races */
+table.vt{width:100%;border-collapse:collapse;font-size:14.5px;margin:14px 0 6px}
+table.vt th{text-align:left;font-family:var(--mono);font-size:9.5px;letter-spacing:1.1px;
+  text-transform:uppercase;color:var(--ink-3);padding:0 10px 9px;border-bottom:1px solid var(--line)}
+table.vt td{padding:12px 10px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+table.vt td.t{font-family:var(--mono);font-size:13px}
+table.vt tr:hover{background:#fdf6ec}
+.win{color:var(--acc);font-weight:700}
+.lose{color:var(--ink-3)}
+.vnote{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--acc-bright);
+  border-radius:10px;padding:14px 16px;font-size:13.5px;color:var(--ink-2);margin:24px 0}
+.vbtn{display:inline-block;background:var(--acc-bright);color:#241004;border:0;border-radius:10px;
+  padding:11px 18px;font:inherit;font-weight:700;cursor:pointer;text-decoration:none;font-size:14px}
+.vbtn.ghost{background:none;border:1px solid var(--line-2);color:var(--ink);font-weight:400}
+.vempty{color:var(--ink-2);font-size:15px;margin:22px 0}
+.vsug{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}
+.vsug a{font-family:var(--mono);font-size:11.5px;border:1px solid var(--line-2);border-radius:999px;
+  padding:7px 13px;text-decoration:none;color:var(--ink-2)}
+.vsug a:hover{border-color:var(--acc);color:var(--acc)}
+.vsug s{text-decoration:none;color:var(--ink-3);opacity:.75;margin-left:7px}
+@media (max-width:720px){
+  .vpick{grid-template-columns:1fr;gap:10px}
+  .vpick .vmid{padding:0;text-align:center}
+  .vscore{grid-template-columns:1fr;text-align:left;gap:10px}
+  .vright{text-align:left}
+  .vtally{text-align:left}
+}
+
+/* urt-nav: the same five destinations on every page. Before this, /vs/ and proof.html had no
+   navigation at all and the upcoming schedule was unreachable from anywhere. */
+.urtnav{display:flex;gap:2px;flex-wrap:wrap;align-items:center}
+.urtnav a{font-family:var(--mono,ui-monospace,monospace);font-size:11px;letter-spacing:.7px;
+  text-transform:uppercase;text-decoration:none;padding:7px 11px;border-radius:8px;
+  color:var(--ink-2,#4d463f);white-space:nowrap;transition:background .16s ease,color .16s ease}
+.urtnav a:hover{background:rgba(255,122,26,.1);color:var(--acc,#a83a06)}
+.urtnav a[aria-current="page"]{color:var(--acc,#a83a06);background:rgba(255,122,26,.09)}
+@media (max-width:760px){
+  .urtnav{gap:0}
+  .urtnav a{padding:6px 8px;font-size:10px}
+}
+</style></head><body>
+<header><div style="max-width:940px;margin:0 auto;padding:16px 20px;display:flex;
+  align-items:center;justify-content:space-between;gap:14px">
+  <a class="logo" href="/" style="font-weight:800;font-size:15px">ULTRA<i>RUN</i>TRACK</a>
+  <div id="urt-search"></div>
+</div></header>
+<div class="urtnavbar"><div style="max-width:1180px;margin:0 auto;padding:0 20px 10px"><nav class="urtnav"><a href="/">Races</a><a href="/upcoming/">Upcoming</a><a href="/vs/" aria-current="page">Head to head</a><a href="/crew/">Crew</a><a href="/race-directors.html">For race directors</a><a href="/sponsors.html">Sponsors</a><a href="/about.html">About</a><a href="/contact.html">Contact</a></nav></div></div>
+
+<div class="vw">
+  <div class="vhead dhero">
+    <span class="factlabel">Head to head</span>
+    <h1 id="vh1">Put two runners side by side.</h1>
+    <p id="vsub">Every race they have both finished, who was ahead, and by how much. Built from
+    the results themselves, going back to 1994. Free, no account.</p>
+  </div>
+
+  <div class="vpick">
+    <div class="vslot">
+      <input id="qa" type="text" autocomplete="off" spellcheck="false" placeholder="First runner">
+      <div class="vres" id="ra" hidden></div>
+    </div>
+    <div class="vmid">VS</div>
+    <div class="vslot">
+      <input id="qb" type="text" autocomplete="off" spellcheck="false" placeholder="Second runner">
+      <div class="vres" id="rb" hidden></div>
+    </div>
+  </div>
+
+  <div id="vout"></div>
+</div>
+
+<script>
+(function(){
+  var IDX=null, A=null, B=null;
+
+  function esc(t){ return String(t==null?'':t).replace(/[&<>"']/g,function(c){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function idOf(p){ var s=String(p||'').split('-'); return s[s.length-1]; }
+
+  /* ---- picker, on the same sharded index the site search uses ---- */
+  function loadIdx(){
+    if(IDX) return Promise.resolve(IDX);
+    return fetch('/s/index.json').then(function(r){return r.json();})
+      .then(function(j){ IDX=j; return j; });
+  }
+  function search(q){
+    q=q.trim().toLowerCase();
+    if(q.length<2) return Promise.resolve([]);
+    return loadIdx().then(function(ix){
+      var pre=q.slice(0,2).replace(/[^a-z0-9]/g,'');
+      if(!pre||(ix.prefixes||[]).indexOf(pre)<0) return [];
+      return fetch('/s/a-'+pre+'.json').then(function(r){ return r.ok?r.json():[]; })
+        .then(function(rows){
+          return rows.filter(function(r){ return r[1].toLowerCase().indexOf(q)>=0; })
+                     .sort(function(x,y){ return y[2]-x[2]; }).slice(0,8);
+        });
+    }).catch(function(){ return []; });
+  }
+  function wire(inputId, listId, set){
+    var inp=document.getElementById(inputId), box=document.getElementById(listId), t;
+    inp.addEventListener('input',function(){
+      clearTimeout(t);
+      t=setTimeout(function(){
+        search(inp.value).then(function(rows){
+          if(!rows.length){ box.hidden=true; box.innerHTML=''; return; }
+          box.innerHTML=rows.map(function(r){
+            return '<button type="button" data-p="'+esc(r[0])+'"><b>'+esc(r[1])+'</b>'
+              +'<s>'+esc(r[2])+' finishes &middot; '+esc(r[3])+'</s></button>';
+          }).join('');
+          box.hidden=false;
+          [].forEach.call(box.querySelectorAll('button'),function(b){
+            b.addEventListener('click',function(){
+              inp.value=b.querySelector('b').textContent;
+              box.hidden=true; set(b.getAttribute('data-p'));
+            });
+          });
+        });
+      },140);
+    });
+    inp.addEventListener('blur',function(){ setTimeout(function(){ box.hidden=true; },180); });
+  }
+
+  /* ---- data ---- */
+  function fetchAthlete(pathOrId){
+    var id=idOf(pathOrId);
+    return fetch('/a/'+id+'.json').then(function(r){ return r.ok?r.json():null; })
+      .catch(function(){ return null; });
+  }
+
+  function raceLabel(slug){
+    var m=String(slug).match(/^(.*?)-((?:19|20)\d\d)$/);
+    var base=m?m[1]:slug, yr=m?m[2]:'';
+    base=base.replace(/-/g,' ').replace(/\b\w/g,function(c){return c.toUpperCase();});
+    return {name:base, year:yr, slug:slug};
+  }
+
+  /* Rank, not elapsed_s. On an archived race elapsed_s is the race clock at the moment we
+     archived it, identical for everyone, so comparing it would rank the field at random.
+     official_rank is what the timer published. */
+  function rankOf(row){
+    var v=parseInt(row[3],10);
+    return isNaN(v)?null:v;
+  }
+
+  function compare(a,b){
+    var byRace={};
+    (a.r||[]).forEach(function(r){ byRace[r[0]]=byRace[r[0]]||{}; byRace[r[0]].a=r; });
+    (b.r||[]).forEach(function(r){ byRace[r[0]]=byRace[r[0]]||{}; byRace[r[0]].b=r; });
+    var rows=[], aw=0, bw=0, unresolved=0;
+    Object.keys(byRace).forEach(function(slug){
+      var p=byRace[slug];
+      if(!p.a||!p.b) return;
+      var af=p.a[1]==='f', bf=p.b[1]==='f';
+      var winner=null;
+      if(af&&bf){
+        var ra=rankOf(p.a), rb=rankOf(p.b);
+        if(ra!=null&&rb!=null&&ra!==rb) winner=ra<rb?'a':'b';
+        else unresolved++;
+      } else if(af&&!bf){ winner='a'; }
+      else if(bf&&!af){ winner='b'; }
+      else { unresolved++; }
+      if(winner==='a') aw++; else if(winner==='b') bw++;
+      rows.push({slug:slug, a:p.a, b:p.b, winner:winner});
+    });
+    rows.sort(function(x,y){ return String(y.slug).localeCompare(String(x.slug)); });
+    return {rows:rows, aw:aw, bw:bw, unresolved:unresolved};
+  }
+
+  function cell(row, win){
+    if(!row) return '<td class="t lose">&mdash;</td>';
+    var s=row[1], txt;
+    if(s==='f') txt=row[2]||'finished';
+    else if(s==='d') txt='DNF';
+    else txt='did not finish';
+    return '<td class="t '+(win?'win':'lose')+'">'+esc(txt)
+      +(row[3]?' <span class="lose">#'+esc(row[3])+'</span>':'')+'</td>';
+  }
+
+  function render(){
+    var out=document.getElementById('vout');
+    if(!A||!B){ out.innerHTML=''; return; }
+    if(A.id===B.id){
+      out.innerHTML='<p class="vempty">That is the same runner twice.</p>'; return;
+    }
+    var c=compare(A,B);
+    var lead = c.aw>c.bw ? A.name : (c.bw>c.aw ? B.name : null);
+    document.getElementById('vh1').textContent=A.name+' vs '+B.name;
+    document.title=A.name+' vs '+B.name+' — UltraRunTrack';
+
+    var h='<div class="vverdict"><div class="vscore">'
+      +'<div><h2 class="vname"><a href="/a/'+esc(A.path)+'">'+esc(A.name)+'</a></h2>'
+      +'<p class="vmeta">'+esc(A.finishes)+' finishes &middot; '+esc(A.years||'')+'</p></div>'
+      +'<div class="vtally"><span class="'+(c.aw>c.bw?'w':'')+'">'+c.aw+'</span>'
+      +'<span class="d">&ndash;</span><span class="'+(c.bw>c.aw?'w':'')+'">'+c.bw+'</span></div>'
+      +'<div class="vright"><h2 class="vname"><a href="/a/'+esc(B.path)+'">'+esc(B.name)+'</a></h2>'
+      +'<p class="vmeta">'+esc(B.finishes)+' finishes &middot; '+esc(B.years||'')+'</p></div>'
+      +'</div>';
+
+    if(!c.rows.length){
+      h+='<p class="vsum">They have never been in the same race in anything we hold. '
+        +'Both careers are on the site, they simply have not met.</p></div>';
+      out.innerHTML=h;
+      return;
+    }
+    var head = lead
+      ? '<b>'+esc(lead)+'</b> leads '+Math.max(c.aw,c.bw)+'&ndash;'+Math.min(c.aw,c.bw)
+      : 'Level at '+c.aw+'&ndash;'+c.bw;
+    h+='<p class="vsum">'+head+' across <b>'+c.rows.length+'</b> race'
+      +(c.rows.length===1?'':'s')+' they have both started'
+      +(c.unresolved?', with '+c.unresolved+' we cannot separate':'')+'.</p></div>';
+
+    h+='<div class="sec" style="padding-left:16px;margin-top:30px">Every race they have both started</div>'
+      +'<table class="vt"><thead><tr><th>Race</th><th>'+esc(A.name)+'</th>'
+      +'<th>'+esc(B.name)+'</th></tr></thead><tbody>';
+    c.rows.forEach(function(r){
+      var L=raceLabel(r.slug);
+      h+='<tr><td><a href="/'+esc(r.slug)+'/">'+esc(L.name)+'</a>'
+        +(L.year?' <span class="lose">'+esc(L.year)+'</span>':'')+'</td>'
+        +cell(r.a, r.winner==='a')+cell(r.b, r.winner==='b')+'</tr>';
+    });
+    h+='</tbody></table>';
+
+    h+='<div class="vnote"><b>How this is decided.</b> A race goes to whoever the timer '
+      +'placed higher. If one finished and the other did not, the finisher takes it. '
+      +'Where both finished with no separable placing, or neither finished, it counts for '
+      +'nobody rather than being guessed. Finish times are shown exactly as the race '
+      +'published them.</div>';
+
+    h+='<p><button class="vbtn" id="vcopy">Copy link to this comparison</button> '
+      +'<a class="vbtn ghost" href="/vs/">Compare two others</a></p>';
+    out.innerHTML=h;
+
+    var cp=document.getElementById('vcopy');
+    if(cp) cp.addEventListener('click',function(){
+      var u=location.origin+'/vs/?a='+encodeURIComponent(A.path)+'&b='+encodeURIComponent(B.path);
+      (navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject())
+        .then(function(){ cp.textContent='Copied'; })
+        .catch(function(){ cp.textContent=u; });
+    });
+  }
+
+  function setUrl(){
+    if(!A||!B) return;
+    history.replaceState(null,'','/vs/?a='+encodeURIComponent(A.path)+'&b='+encodeURIComponent(B.path));
+  }
+
+  wire('qa','ra',function(p){ fetchAthlete(p).then(function(d){ A=d; setUrl(); render(); }); });
+  wire('qb','rb',function(p){ fetchAthlete(p).then(function(d){ B=d; setUrl(); render(); }); });
+
+  var q=new URLSearchParams(location.search);
+  var pa=q.get('a'), pb=q.get('b');
+  if(pa&&pb){
+    Promise.all([fetchAthlete(pa),fetchAthlete(pb)]).then(function(r){
+      A=r[0]; B=r[1];
+      if(A) document.getElementById('qa').value=A.name;
+      if(B) document.getElementById('qb').value=B.name;
+      if(!A||!B){
+        document.getElementById('vout').innerHTML=
+          '<p class="vempty">We could not find one of those runners. Search for them above.</p>';
+        return;
+      }
+      render();
+    });
+  } else {
+    /* Somewhere to start. These are people with long careers in the archive, so the page
+       has something in it rather than an empty form. */
+    document.getElementById('vout').innerHTML=
+      '<p class="vempty">Start typing two names. Or pick up a rivalry that has been running for decades:</p>'
+      +'<div class="vsug">'
+      +'<a href="/vs/?a=kirk-apt-a5439a92255d&b=mark-heaphy-b3d47f3d5c8c">Kirk Apt vs Mark Heaphy<s>18 shared</s></a>'
+      +'<a href="/vs/?a=blake-wood-8d475bcac86a&b=kirk-apt-a5439a92255d">Blake Wood vs Kirk Apt<s>18 shared</s></a>'
+      +'<a href="/vs/?a=betsy-kalmeyer-03ab09e6967e&b=betsy-nye-5cd389ccea4b">Betsy Kalmeyer vs Betsy Nye<s>17 shared</s></a>'
+      +'<a href="/vs/?a=danny-westergaard-334c6faf9e19&b=ray-sanchez-7dfa45a05949">Danny Westergaard vs Ray Sanchez<s>17 shared</s></a>'
+      +'</div>';
+  }
+}());
+</script>
+<script src="/s/search.js" defer></script>
+<script src="/urt.js" defer></script>
+</body></html>

@@ -1,0 +1,92 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OCC crew plan &mdash; where to be and when | UltraRunTrack</title>
+<meta name="description" content="Build a crew schedule for OCC from real finisher data. Pick your runner's target time and get an arrival window at every checkpoint. Free, printable, no account.">
+<link rel="canonical" href="https://ultraruntrack.com/crew/occ/">
+<meta name="theme-color" content="#f7f2ea">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/urt.css">
+<style>
+.cw{max-width:860px;margin:0 auto;padding:0 20px 80px}
+.cwhead{padding:52px 0 24px}
+.pick{display:flex;gap:9px;flex-wrap:wrap;margin:22px 0 8px}
+.pick button{background:var(--panel);border:1px solid var(--line-2);border-radius:999px;
+  padding:11px 18px;font-family:var(--mono);font-size:12px;color:var(--ink);cursor:pointer;
+  transition:all var(--fast) var(--ease)}
+.pick button:hover{border-color:var(--acc)}
+.pick button[aria-pressed="true"]{background:var(--acc-bright);color:#241004;
+  border-color:var(--acc-bright);font-weight:700}
+table.cwt{width:100%;border-collapse:collapse;font-size:15px;margin:20px 0 8px}
+table.cwt th{text-align:left;font-family:var(--mono);font-size:9.5px;letter-spacing:1.1px;
+  text-transform:uppercase;color:var(--ink-3);padding:0 10px 9px;
+  border-bottom:1px solid var(--line)}
+table.cwt td{padding:13px 10px;border-bottom:1px solid var(--line);
+  font-variant-numeric:tabular-nums}
+table.cwt td b{font-family:var(--display);font-size:19px;letter-spacing:-.02em}
+.win{color:var(--ink-3);font-size:12.5px;display:block;margin-top:3px}
+.thin{color:var(--acc);font-size:12px}
+.note{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--acc-bright);
+  border-radius:10px;padding:14px 16px;font-size:13.5px;color:var(--ink-2);margin:26px 0}
+@media print{header,.pick,.note,.noprint{display:none}
+  body{background:#fff}table.cwt td{padding:8px}}
+</style></head><body>
+<header><div style="max-width:860px;margin:0 auto;padding:16px 20px;display:flex;
+  align-items:center;justify-content:space-between">
+  <a class="logo" href="/" style="font-weight:800;font-size:15px">ULTRA<i>RUN</i>TRACK</a>
+  <div id="urt-search"></div>
+</div></header>
+<div class="cw">
+<div class="cwhead">
+  <span class="factlabel">Crew plan</span>
+  <h1 style="font-family:var(--display);font-size:clamp(30px,4.4vw,50px);line-height:1.04;
+    letter-spacing:-.035em;margin:0 0 12px">OCC</h1>
+  <p style="font-size:16px;color:var(--ink-2);max-width:62ch;margin:0">Where to be, and
+  when. Built from 1369 real finishes on this course, as run in 2024, not from a pace formula. Pick
+  the finish time you are crewing for.</p>
+</div>
+
+<div class="pick" id="pick"></div>
+<div id="plan"></div>
+
+<div class="note"><b>Read the window, not the number.</b> The bold time is the median of
+runners who finished in your target time. The range underneath is the middle half of them,
+so half of comparable runners arrived inside it and a quarter were earlier. Plan to be
+there for the early edge.
+<br><br>We do not say which checkpoints allow crew access, because we do not hold that and
+guessing would send you somewhere you are not allowed to be. Check the race's own rules.</div>
+
+<p class="noprint" style="font-size:13.5px;color:var(--ink-2)">
+<button onclick="window.print()" class="factmore">Print this</button></p>
+</div>
+<script>
+var ST=[{"name":"D\u00e9part","mile":0.0},{"name":"Champex","mile":4.59},{"name":"La Gi\u00e8te","mile":11.64},{"name":"Trient","mile":14.91},{"name":"ColBalme","mile":20.93},{"name":"Argenti\u00e8re","mile":27.82},{"name":"La Fl\u00e9g\u00e8re","mile":30.93},{"name":"Chamonix","mile":35.33}], B=[{"target":28125,"legs":[[0,0,0,228],[3332,3050,3645,228],[8790,8032,9557,228],[10627,9739,11499,228],[18271,16673,19873,228],[22896,20785,24858,228],[27050,24558,29235,228],[29948,27173,32372,228]],"n":228},{"target":36875,"legs":[[0,0,900,228],[4052,3846,4707,228],[10946,10375,11495,228],[13310,12683,13921,228],[22929,22120,23967,228],[28654,27598,29569,228],[33625,32523,34559,228],[37023,35942,38068,228]],"n":228},{"target":42252,"legs":[[900,0,900,228],[5098,4403,5439,228],[12633,11823,13276,228],[15320,14456,15955,228],[26409,25436,27084,228],[32592,31564,33424,228],[38262,37229,39051,228],[42342,41383,43259,228]],"n":228},{"target":46976,"legs":[[900,900,900,228],[5729,5379,6045,228],[14219,13516,14782,228],[17234,16502,17907,228],[29257,28497,30154,228],[36077,35473,37019,228],[42152,41462,43033,228],[47051,45895,48196,228]],"n":228},{"target":51959,"legs":[[900,900,1800,228],[6352,5899,6732,228],[15717,15058,16635,228],[19176,18301,20210,228],[32113,31395,33251,228],[39604,38691,40634,228],[46190,45172,47320,228],[51894,50846,52847,228]],"n":228}], sel=2;
+function hm(s){s=Math.round(s);return Math.floor(s/3600)+':'+String(Math.floor((s%3600)/60)).padStart(2,'0');}
+function paint(){
+  var b=B[sel];
+  var h='<table class="cwt"><thead><tr><th>Checkpoint</th><th>Mile</th>'
+       +'<th>Time into race</th></tr></thead><tbody>';
+  for(var i=0;i<ST.length;i++){
+    var l=b.legs[i];
+    h+='<tr><td>'+ST[i].name+'</td><td>'+ST[i].mile+'</td><td>';
+    if(!l){ h+='<span class="thin">not enough comparable finishers to say</span>'; }
+    else{ h+='<b>'+hm(l[0])+'</b><span class="win">'+hm(l[1])+' to '+hm(l[2])
+            +' &middot; '+l[3]+' runners</span>'; }
+    h+='</td></tr>';
+  }
+  h+='</tbody></table>';
+  document.getElementById('plan').innerHTML=h;
+  [].forEach.call(document.querySelectorAll('#pick button'),function(x,i){
+    x.setAttribute('aria-pressed', i===sel?'true':'false'); });
+}
+(function(){
+  var p=document.getElementById('pick');
+  p.innerHTML=B.map(function(b,i){
+    return '<button type="button">'+hm(b.target)+' finish</button>'; }).join('');
+  [].forEach.call(p.querySelectorAll('button'),function(x,i){
+    x.addEventListener('click',function(){ sel=i; paint(); }); });
+  paint();
+})();
+</script>
+<script src="/s/search.js" defer></script>
+<script src="/urt.js" defer></script>
+</body></html>

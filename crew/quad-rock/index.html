@@ -1,0 +1,92 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>QUAD ROCK 50 crew plan &mdash; where to be and when | UltraRunTrack</title>
+<meta name="description" content="Build a crew schedule for QUAD ROCK 50 from real finisher data. Pick your runner's target time and get an arrival window at every checkpoint. Free, printable, no account.">
+<link rel="canonical" href="https://ultraruntrack.com/crew/quad-rock/">
+<meta name="theme-color" content="#f7f2ea">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/urt.css">
+<style>
+.cw{max-width:860px;margin:0 auto;padding:0 20px 80px}
+.cwhead{padding:52px 0 24px}
+.pick{display:flex;gap:9px;flex-wrap:wrap;margin:22px 0 8px}
+.pick button{background:var(--panel);border:1px solid var(--line-2);border-radius:999px;
+  padding:11px 18px;font-family:var(--mono);font-size:12px;color:var(--ink);cursor:pointer;
+  transition:all var(--fast) var(--ease)}
+.pick button:hover{border-color:var(--acc)}
+.pick button[aria-pressed="true"]{background:var(--acc-bright);color:#241004;
+  border-color:var(--acc-bright);font-weight:700}
+table.cwt{width:100%;border-collapse:collapse;font-size:15px;margin:20px 0 8px}
+table.cwt th{text-align:left;font-family:var(--mono);font-size:9.5px;letter-spacing:1.1px;
+  text-transform:uppercase;color:var(--ink-3);padding:0 10px 9px;
+  border-bottom:1px solid var(--line)}
+table.cwt td{padding:13px 10px;border-bottom:1px solid var(--line);
+  font-variant-numeric:tabular-nums}
+table.cwt td b{font-family:var(--display);font-size:19px;letter-spacing:-.02em}
+.win{color:var(--ink-3);font-size:12.5px;display:block;margin-top:3px}
+.thin{color:var(--acc);font-size:12px}
+.note{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--acc-bright);
+  border-radius:10px;padding:14px 16px;font-size:13.5px;color:var(--ink-2);margin:26px 0}
+@media print{header,.pick,.note,.noprint{display:none}
+  body{background:#fff}table.cwt td{padding:8px}}
+</style></head><body>
+<header><div style="max-width:860px;margin:0 auto;padding:16px 20px;display:flex;
+  align-items:center;justify-content:space-between">
+  <a class="logo" href="/" style="font-weight:800;font-size:15px">ULTRA<i>RUN</i>TRACK</a>
+  <div id="urt-search"></div>
+</div></header>
+<div class="cw">
+<div class="cwhead">
+  <span class="factlabel">Crew plan</span>
+  <h1 style="font-family:var(--display);font-size:clamp(30px,4.4vw,50px);line-height:1.04;
+    letter-spacing:-.035em;margin:0 0 12px">QUAD ROCK 50</h1>
+  <p style="font-size:16px;color:var(--ink-2);max-width:62ch;margin:0">Where to be, and
+  when. Built from 137 real finishes on this course, as run in 2018, not from a pace formula. Pick
+  the finish time you are crewing for.</p>
+</div>
+
+<div class="pick" id="pick"></div>
+<div id="plan"></div>
+
+<div class="note"><b>Read the window, not the number.</b> The bold time is the median of
+runners who finished in your target time. The range underneath is the middle half of them,
+so half of comparable runners arrived inside it and a quarter were earlier. Plan to be
+there for the early edge.
+<br><br>We do not say which checkpoints allow crew access, because we do not hold that and
+guessing would send you somewhere you are not allowed to be. Check the race's own rules.</div>
+
+<p class="noprint" style="font-size:13.5px;color:var(--ink-2)">
+<button onclick="window.print()" class="factmore">Print this</button></p>
+</div>
+<script>
+var ST=[{"name":"Horsetooth 1","mile":10.3},{"name":"Towers 2","mile":14.1},{"name":"Arthurs 1","mile":17.5},{"name":"Soldier","mile":24.9},{"name":"Arthurs 2","mile":32.3},{"name":"Towers 3","mile":35.7},{"name":"Horsetooth 2","mile":39.5},{"name":"Towers 4","mile":42.7},{"name":"Finish","mile":50.1}], B=[{"target":32852,"legs":[[5880,5640,6120,22],[8670,8280,9060,22],[10530,10140,10980,22],[15360,14640,15660,22],[20730,19680,21180,22],[24000,22680,24480,22],[26490,25080,26940,22],[30030,28800,30840,22],[33459,31998,34156,22]],"n":22},{"target":38890,"legs":[[6840,6600,7020,22],[10050,9840,10380,22],[12360,12000,12660,22],[17820,17340,18240,22],[24270,23340,24660,22],[27990,26880,28200,22],[30810,29880,31200,22],[34980,33840,35340,22],[39038,37743,39745,22]],"n":22},{"target":42500,"legs":[[7530,7020,7680,22],[11040,10500,11220,22],[13440,12960,13680,22],[19500,18840,19740,22],[26550,26340,27000,22],[30450,29940,30900,22],[33660,33240,34080,22],[38160,37740,38640,22],[42644,41976,42879,22]],"n":22},{"target":45054,"legs":[[7830,7320,8340,22],[11460,10980,12060,22],[13920,13620,14640,22],[20310,19620,20940,22],[28140,26820,28440,22],[31770,31320,32580,22],[35520,34800,35880,22],[40170,39720,40740,22],[44922,44503,45880,22]],"n":22},{"target":48700,"legs":[[8340,7920,8820,22],[12180,11700,13020,22],[15000,14580,15840,22],[21720,21000,22440,22],[29910,28680,30540,22],[34320,33180,34920,22],[37800,37140,38940,22],[43320,42360,43860,22],[48605,47534,49339,22]],"n":22}], sel=2;
+function hm(s){s=Math.round(s);return Math.floor(s/3600)+':'+String(Math.floor((s%3600)/60)).padStart(2,'0');}
+function paint(){
+  var b=B[sel];
+  var h='<table class="cwt"><thead><tr><th>Checkpoint</th><th>Mile</th>'
+       +'<th>Time into race</th></tr></thead><tbody>';
+  for(var i=0;i<ST.length;i++){
+    var l=b.legs[i];
+    h+='<tr><td>'+ST[i].name+'</td><td>'+ST[i].mile+'</td><td>';
+    if(!l){ h+='<span class="thin">not enough comparable finishers to say</span>'; }
+    else{ h+='<b>'+hm(l[0])+'</b><span class="win">'+hm(l[1])+' to '+hm(l[2])
+            +' &middot; '+l[3]+' runners</span>'; }
+    h+='</td></tr>';
+  }
+  h+='</tbody></table>';
+  document.getElementById('plan').innerHTML=h;
+  [].forEach.call(document.querySelectorAll('#pick button'),function(x,i){
+    x.setAttribute('aria-pressed', i===sel?'true':'false'); });
+}
+(function(){
+  var p=document.getElementById('pick');
+  p.innerHTML=B.map(function(b,i){
+    return '<button type="button">'+hm(b.target)+' finish</button>'; }).join('');
+  [].forEach.call(p.querySelectorAll('button'),function(x,i){
+    x.addEventListener('click',function(){ sel=i; paint(); }); });
+  paint();
+})();
+</script>
+<script src="/s/search.js" defer></script>
+<script src="/urt.js" defer></script>
+</body></html>

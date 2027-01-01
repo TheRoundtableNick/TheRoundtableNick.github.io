@@ -27,22 +27,6 @@
    "path": "occ-2024/"
   },
   {
-   "slug": "ptl-2025",
-   "name": "PTL",
-   "year": 2025,
-   "status": "replay",
-   "distance": "194.8 miles",
-   "location": "Chamonix, Mont-Blanc massif",
-   "blurb": "Team Argo wins in 16:29:59. Les Aravissantes takes the women's race in 145:52:38. 92 of 121 finish (76%).",
-   "winner": "Team Argo",
-   "winner_time": "16:29:59",
-   "starters": 121,
-   "finishers": 92,
-   "finish_rate": 76,
-   "has_course": false,
-   "path": "ptl-2025/"
-  },
-  {
    "slug": "chianti-2026",
    "name": "Ultra Trail Chianti Castles",
    "year": 2026,
@@ -121,22 +105,6 @@
    "finish_rate": 86,
    "has_course": false,
    "path": "templiers-2025/"
-  },
-  {
-   "slug": "saintelyon-2025",
-   "name": "SaintElyon",
-   "year": 2025,
-   "status": "replay",
-   "distance": "97.4 miles",
-   "location": "Saint-Etienne to Lyon, France",
-   "blurb": "Elwan MEHL wins in 21:36:21. Enora NIORT takes the women's race in 23:58:05. 420 of 566 finish (74%).",
-   "winner": "Elwan MEHL",
-   "winner_time": "21:36:21",
-   "starters": 566,
-   "finishers": 420,
-   "finish_rate": 74,
-   "has_course": false,
-   "path": "saintelyon-2025/"
   },
   {
    "slug": "tarawera-2026",
@@ -1697,6 +1665,17 @@
    "finishers": 50,
    "finish_rate": 72,
    "path": "badwater-135-2000/"
+  },
+  {
+   "slug": "bigs-backyard-2025",
+   "name": "Big Dog's Backyard Ultra",
+   "year": 2025,
+   "status": "replay",
+   "distance": "4.167 mile loop, last one standing",
+   "location": "Bell Buckle, Tennessee",
+   "blurb": "Phil Gore wins with 114 yards, 475.0 miles. Ivo Steyaert is the assist with 113. 72 started.",
+   "path": "bigs-backyard-2025/",
+   "format": "backyard"
   }
  ],
  "note": "Badwater 135 results before 2000 record only a finish time, with no intermediate checkpoints, so they cannot be replayed. The 2014 race was run on a different course after a permit change and is not included."

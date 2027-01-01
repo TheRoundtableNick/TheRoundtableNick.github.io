@@ -1,0 +1,116 @@
+/* urt-athlete-dawn: warm and light, matching the homepage and the convention every
+   major race site in the sport already uses. */
+:root{--bg:#f7f2ea;--panel:#fffdfa;--line:#e4d8c8;--go:#1c7a4b;
+ --txt:#141d26;--dim:#5a6672;--dim2:#7a8592;
+ --acc:#a83a06;        /* readable as text on sand */
+ --accbright:#ff7a1a} /* graphics only */
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--txt);margin:0;padding:0;
+ font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif;
+ -webkit-text-size-adjust:100%}
+a{color:var(--acc);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:880px;margin:0 auto;padding:0 20px 60px}
+header{border-bottom:1px solid var(--line);margin-bottom:26px;position:relative;
+ background:linear-gradient(180deg,#fffaf3,#f7f2ea)}
+.hdr{max-width:880px;margin:0 auto;padding:16px 20px;display:flex;align-items:center;
+ justify-content:space-between;gap:16px;flex-wrap:wrap}
+.logo{font-weight:700;font-size:15px;color:var(--txt);letter-spacing:-.2px}
+.logo:hover{text-decoration:none;color:var(--acc)}
+.hdr .urtsw{margin:0;flex:1;min-width:200px;max-width:340px}
+/* The career, not the table. Drawn only when someone has three or more finishes of the same
+   race, because plotting a 50k against a 200-miler on one axis draws a cliff that means
+   nothing. */
+.arcline{font-size:17px;line-height:1.5;color:#141d26;margin:0 0 16px;max-width:60ch}
+.arc{margin:18px 0 6px;padding:0}
+.arc figcaption{font-family:ui-monospace,monospace;font-size:9.5px;letter-spacing:1.2px;
+  text-transform:uppercase;color:#7b7168;margin:0 0 6px}
+.arc svg{display:block;width:100%;height:auto;max-width:720px}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0 22px}
+.act{display:inline-block;background:#ff7a1a;color:#241004;border:0;border-radius:10px;
+  padding:10px 16px;font:inherit;font-size:14px;font-weight:700;text-decoration:none;
+  cursor:pointer}
+.act.ghost{background:none;border:1px solid #ddd2c2;color:#141d26;font-weight:400}
+.act:hover{filter:brightness(1.05)}
+/* This week, on a page that otherwise only knows about the past. The archive holds the career;
+   the news feed knows who is being written about right now. Neither is worth much alone. */
+.inews{display:flex;gap:14px;align-items:flex-start;background:#fffdfa;border:1px solid #e7ded1;
+  border-radius:14px;padding:14px;margin:0 0 18px;text-decoration:none;color:inherit;
+  max-width:640px;transition:border-color .18s ease,transform .18s ease}
+.inews:hover{border-color:#a83a06;transform:translateY(-1px)}
+.inews img{width:132px;height:88px;object-fit:cover;border-radius:9px;flex:0 0 132px;
+  background:#efe6da}
+.inews i{font-style:normal;display:block;font-family:ui-monospace,monospace;font-size:9px;
+  letter-spacing:1.3px;text-transform:uppercase;color:#6f665e;margin:0 0 5px}
+.inews b{display:block;font-size:15px;line-height:1.3;color:#141d26;font-weight:600}
+@media (max-width:560px){ .inews img{width:92px;height:66px;flex-basis:92px} }
+/* Follow: the return engine. Deliberately quiet, because a button that shouts at somebody
+   reading a dead relative's race results is the wrong product. */
+.urt-fbtn{display:inline-block;background:none;border:1px solid #ddd2c2;color:#141d26;
+  border-radius:10px;padding:10px 16px;font:inherit;font-size:14px;cursor:pointer;
+  transition:border-color .16s ease,background .16s ease}
+.urt-fbtn:hover{border-color:#a83a06;color:#a83a06}
+.urt-fbtn[aria-pressed="true"]{background:rgba(255,122,26,.12);border-color:#a83a06;
+  color:#a83a06;font-weight:700}
+h1{font-size:30px;line-height:1.15;margin:0 0 10px;font-weight:650;letter-spacing:-.5px}
+.sum{color:var(--dim);font-size:15.5px;margin:0 0 22px;line-height:1.55}
+.facts{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 26px}
+.f{background:var(--panel);border:1px solid var(--line);border-radius:10px;
+ padding:11px 15px;min-width:92px;
+ box-shadow:0 1px 2px rgba(60,40,20,.05),0 6px 18px rgba(60,40,20,.04)}
+.f b{display:block;font-size:19px;font-weight:650;color:var(--txt)}
+.f span{display:block;font-size:10.5px;color:var(--dim);margin-top:2px;
+ text-transform:uppercase;letter-spacing:.7px}
+table{width:100%;border-collapse:collapse;font-size:14.5px;margin:0 0 22px}
+thead th{text-align:left;font-size:10px;letter-spacing:1.1px;text-transform:uppercase;
+ color:var(--dim);font-weight:600;padding:0 12px 9px;border-bottom:1px solid var(--line)}
+td{padding:12px;border-bottom:1px solid var(--line);vertical-align:top}
+tbody tr:hover{background:#fdf6ec}
+tr.dnf td{color:var(--dim)}
+.sub{display:block;font-size:11.5px;color:var(--dim);margin-top:2px}
+.note{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--accbright);
+ border-radius:8px;padding:13px 15px;font-size:13px;color:var(--dim);line-height:1.55;
+ margin:0 0 26px}
+.foot{border-top:1px solid var(--line);padding-top:20px;font-size:13.5px;color:var(--dim);
+ line-height:1.6}
+.foot a{color:var(--acc)}
+/* search.js appends its own dark styles at runtime, so this needs the specificity
+   to win rather than relying on order. */
+body #urt-search #urtsq{background:#fffdfa;color:var(--txt);border:1px solid var(--line)}
+body #urt-search #urtsq::placeholder{color:var(--dim2)}
+body #urt-search .urtsr{background:var(--panel);border-color:var(--line);
+ box-shadow:0 18px 44px rgba(60,40,20,.16)}
+body #urt-search .urtsi{border-top-color:var(--line)}
+body #urt-search .urtsi b{color:var(--txt)}
+body #urt-search .urtsi span,body #urt-search .urtsh{color:var(--dim)}
+body #urt-search .urtsi:hover,body #urt-search .urtsi.on{background:#fdf3e8}
+body #urt-search .urtsi:hover b,body #urt-search .urtsi.on b{color:var(--acc)}
+body #urt-search .urtsn{color:var(--txt)}
+body #urt-search .urtsn span{color:var(--dim)}
+@media(max-width:620px){
+ h1{font-size:24px}
+ .wrap{padding:0 15px 50px}
+ /* Stack the header. Side by side, the logo and the search input both refuse to shrink
+    below their intrinsic width (flex items default to min-width:auto) and push the
+    document wider than the screen, which scrolls the whole page sideways. */
+ .hdr{padding:13px 15px;flex-direction:column;align-items:stretch;gap:11px}
+ .hdr .urtsw{max-width:none;min-width:0;width:100%}
+ /* Each race becomes a card: name on top, then result, time and place as small
+    labelled columns that wrap if they run out of room. The desktop table laid out
+    side by side could not shrink below the intrinsic width of a long race name and
+    dragged the whole page sideways, and stacking every field made a ten-race career
+    absurdly tall. This is compact and cannot overflow at any width. */
+ thead{display:none}
+ table,tbody,tr{display:block;width:100%}
+ tr{background:var(--panel);border:1px solid var(--line);border-radius:10px;
+  padding:12px 14px;margin:0 0 10px;box-shadow:0 1px 2px rgba(60,40,20,.05)}
+ tbody tr:hover{background:var(--panel)}
+ td{border:0;padding:0;overflow-wrap:anywhere}
+ td:before{content:attr(data-l);display:block;color:var(--dim);font-size:9.5px;
+  text-transform:uppercase;letter-spacing:.8px;margin-bottom:1px}
+ td:first-child{display:block;font-weight:600;font-size:15.5px;margin-bottom:9px}
+ td:first-child:before{display:none}
+ td:not(:first-child){display:inline-block;vertical-align:top;
+  margin:0 20px 0 0;font-size:13.5px}
+ .sub{display:block;margin:1px 0 0}
+}

@@ -1,0 +1,750 @@
+{
+ "format": "backyard",
+ "schema": 1,
+ "slug": "bigs-backyard-2025",
+ "name": "Big Dog's Backyard Ultra",
+ "year": 2025,
+ "place": "Bell Buckle, Tennessee",
+ "status": "finished",
+ "start_local": "2025-10-18T07:00",
+ "yard_miles": 4.166667,
+ "interval_min": 60,
+ "current_yard": 114,
+ "updated_utc": "2027-01-01T15:37:06Z",
+ "source": {
+  "name": "DUV Ultra Marathon Statistics",
+  "url": "https://statistik.d-u-v.org/getresultevent.php?event=111487"
+ },
+ "checks": [
+  {
+   "name": "iRunFar race report",
+   "url": "https://www.irunfar.com/this-week-in-running-october-27-2025"
+  },
+  {
+   "name": "iRunFar pace analysis",
+   "url": "https://www.irunfar.com/2025-big-dogs-backyard-ultra-pace-analysis"
+  }
+ ],
+ "runners": [
+  {
+   "id": "phil-gore",
+   "name": "Phil Gore",
+   "native": null,
+   "country": "AUS",
+   "sex": "M",
+   "yards": 114,
+   "state": "winner",
+   "laps": null
+  },
+  {
+   "id": "ivo-steyaert",
+   "name": "Ivo Steyaert",
+   "native": null,
+   "country": "BEL",
+   "sex": "M",
+   "yards": 113,
+   "state": "assist",
+   "laps": null
+  },
+  {
+   "id": "harvey-lewis",
+   "name": "Harvey Lewis",
+   "native": null,
+   "country": "USA",
+   "sex": "M",
+   "yards": 111,
+   "state": "out",
+   "laps": null
+  },
+  {
+   "id": "jon-noll",
+   "name": "Jon Noll",
+   "native": null,
+   "country": "USA",
+   "sex": "M",
+   "yards": 111,
+   "state": "out",
+   "laps": null
+  },
+  {
+   "id": "kazuhiro-kawahata",
+   "name": "Kazuhiro Kawahata",
+   "native": "河畑和宏",
+   "country": "JPN",
+   "sex": "M",
+   "yards": 106,
+   "state": "out",
+   "laps": null
+  },
+  {
+   "id": "nicolas-cointepas",
+   "name": "Nicolas Cointepas",
+   "native": null,
+   "country": "FRA",
+   "sex": "M",
+   "yards": 105,
+   "state": "out",
+   "laps": null
+  },
+  {
+   "id": "oriol-antoli-sarrau",
+   "name": "Oriol Antoli Sarrau",
+   "native": null,
+   "country": "ESP",
+   "sex": "M",
+   "yards": 103,
+   "state": "out",
+   "laps": null
+  },
+  {
+   "id": "hendrik-boury",
+   "name": "Hendrik Boury",
+   "native": null,
+   "country": "GER",
+   "sex": "M",
+   "yards": 100,
+   "state": "out",
+   "laps": null
+  },
+  {
+   "id": "jean-brecht-vandamme",
+   "name": "Jean Brecht Vandamme",
+   "native": null,
+   "country": "BEL",
+   "sex": "M",
+   "yards": 98,
+   "state": "out",
+   "laps": null
+  },
+  {
+   "id": "sarah-perry",
+   "name": "Sarah Perry",
+   "native": null,
+   "country": "GBR",
+   "sex": "F",
+   "yards": 95,
+   "state": "out",
+   "laps": null
+  },
+  {
+   "id": "dan-camac",
+   "name": "Dan Camac",
+   "native": null,
+   "country": "AUS",
+   "sex": "M",
+   "yards": 93,
+   "state": "out",
+   "laps": null
+  },
+  {
+   "id": "megan-eckert",
+   "name": "Megan Eckert",
+   "native": null,
+   "country": "USA",
+   "sex": "F",
+   "yards": 92,
+   "state": "out",
+   "laps": null
+  },
+  {
+   "id": "merijn-geerts",
+   "name": "Merijn Geerts",
+   "native": null,
+   "country": "BEL",
+   "sex": "M",
+   "yards": 88,
+   "state": "out",
+   "laps": null
+  },
+  {
+   "id": "rodolfo-ramirez",
+   "name": "Rodolfo Ramirez",
+   "native": null,
+   "country": "MEX",
+   "sex": "M",
+   "yards": 88,
+   "state": "out",
+   "laps": null
+  },
+  {
+   "id": "niklas-yjord",
+   "name": "Niklas Yjord",
+   "native": null,
+   "country": "SWE",
+   "sex": "M",
+   "yards": 87,
+   "state": "out",
+   "laps": null
+  },
+  {
+   "id": "niklas-sjoblom",
+   "name": "Niklas Sjöblom",
+   "native": null,
+   "country": "SWE",
+   "sex": "M",
+   "yards": 86,
+   "state": "out",
+   "laps": null
+  },
+  {
+   "id": "patrik-hrotek",
+   "name": "Patrik Hrotek",
+   "native": null,
+   "country": "SVK",
+   "sex": "M",
+   "yards": 80,
+   "state": "out",
+   "laps": null
+  },
+  {
+   "id": "gregory-fall",
+   "name": "Gregory Fall",
+   "native": null,
+   "country": "USA",
+   "sex": "M",
+   "yards": 80,
+   "state": "out",
+   "laps": null
+  },
+  {
+   "id": "ryan-crawford",
+   "name": "Ryan Crawford",
+   "native": null,
+   "country": "AUS",
+   "sex": "M",
+   "yards": 77,
+   "state": "out",
+   "laps": null
+  },
+  {
+   "id": "matthias-pelgrims",
+   "name": "Matthias Pelgrims",
+   "native": null,
+   "country": "BEL",
+   "sex": "M",
+   "yards": 77,
+   "state": "out",
+   "laps": null
+  },
+  {
+   "id": "edit-furesz",
+   "name": "Edit Furesz",
+   "native": null,
+   "country": "HUN",
+   "sex": "F",
+   "yards": 76,
+   "state": "out",
+   "laps": null
+  },
+  {
+   "id": "stefan-wilfinger",
+   "name": "Stefan Wilfinger",
+   "native": null,
+   "country": "AUT",
+   "sex": "M",
+   "yards": 75,
+   "state": "out",
+   "laps": null
+  },
+  {
+   "id": "james-blanton",
+   "name": "James Blanton",
+   "native": null,
+   "country": "AUS",
+   "sex": "M",
+   "yards": 75,
+   "state": "out",
+   "laps": null
+  },
+  {
+   "id": "lee-alonzo-murphy",
+   "name": "Lee Alonzo Murphy",
+   "native": null,
+   "country": "CAN",
+   "sex": "M",
+   "yards": 74,
+   "state": "out",
+   "laps": null
+  },
+  {
+   "id": "terumichi-morishita",
+   "name": "Terumichi Morishita",
+   "native": "森下輝宝",
+   "country": "JPN",
+   "sex": "M",
+   "yards": 74,
+   "state": "out",
+   "laps": null
+  },
+  {
+   "id": "daniele-lissoni",
+   "name": "Daniele Lissoni",
+   "native": null,
+   "country": "ITA",
+   "sex": "M",
+   "yards": 73,
+   "state": "out",
+   "laps": null
+  },
+  {
+   "id": "tomasz-cyganski",
+   "name": "Tomasz Cyganski",
+   "native": null,
+   "country": "POL",
+   "sex": "M",
+   "yards": 72,
+   "state": "out",
+   "laps": null
+  },
+  {
+   "id": "verneri-teppo",
+   "name": "Verneri Teppo",
+   "native": null,
+   "country": "FIN",
+   "sex": "M",
+   "yards": 70,
+   "state": "out",
+   "laps": null
+  },
+  {
+   "id": "christophe-baud",
+   "name": "Christophe Baud",
+   "native": null,
+   "country": "FRA",
+   "sex": "M",
+   "yards": 67,
+   "state": "out",
+   "laps": null
+  },
+  {
+   "id": "sebastian-sikora",
+   "name": "Sebastian Sikora",
+   "native": null,
+   "country": "POL",
+   "sex": "M",
+   "yards": 67,
+   "state": "out",
+   "laps": null
+  },
+  {
+   "id": "michal-sitarek",
+   "name": "Michal Sitarek",
+   "native": null,
+   "country": "POL",
+   "sex": "M",
+   "yards": 67,
+   "state": "out",
+   "laps": null
+  },
+  {
+   "id": "michitaro-mizuno",
+   "name": "Michitaro Mizuno",
+   "native": "水野倫太郎",
+   "country": "JPN",
+   "sex": "M",
+   "yards": 65,
+   "state": "out",
+   "laps": null
+  },
+  {
+   "id": "scott-snell",
+   "name": "Scott Snell",
+   "native": null,
+   "country": "USA",
+   "sex": "M",
+   "yards": 65,
+   "state": "out",
+   "laps": null
+  },
+  {
+   "id": "eivind-svellingen",
+   "name": "Eivind Svellingen",
+   "native": null,
+   "country": "NOR",
+   "sex": "M",
+   "yards": 63,
+   "state": "out",
+   "laps": null
+  },
+  {
+   "id": "jonatan-rodrigo-torena-rodriguez",
+   "name": "Jonatan Rodrigo Torena Rodriguez",
+   "native": null,
+   "country": "URU",
+   "sex": "M",
+   "yards": 63,
+   "state": "out",
+   "laps": null
+  },
+  {
+   "id": "matthew-blackburn",
+   "name": "Matthew Blackburn",
+   "native": null,
+   "country": "GBR",
+   "sex": "M",
+   "yards": 63,
+   "state": "out",
+   "laps": null
+  },
+  {
+   "id": "ivan-zaborskii",
+   "name": "Ivan Zaborskii",
+   "native": "Заборский Иван",
+   "country": "RUS",
+   "sex": "M",
+   "yards": 62,
+   "state": "out",
+   "laps": null
+  },
+  {
+   "id": "bartosz-fudali",
+   "name": "Bartosz Fudali",
+   "native": null,
+   "country": "POL",
+   "sex": "M",
+   "yards": 61,
+   "state": "out",
+   "laps": null
+  },
+  {
+   "id": "pawel-pszczolkowski",
+   "name": "Pawel Pszczolkowski",
+   "native": null,
+   "country": "POL",
+   "sex": "M",
+   "yards": 61,
+   "state": "out",
+   "laps": null
+  },
+  {
+   "id": "david-stoltenborg",
+   "name": "David Stoltenborg",
+   "native": null,
+   "country": "DEN",
+   "sex": "M",
+   "yards": 60,
+   "state": "out",
+   "laps": null
+  },
+  {
+   "id": "tokimasa-hirata",
+   "name": "Tokimasa Hirata",
+   "native": "平田時正",
+   "country": "JPN",
+   "sex": "M",
+   "yards": 59,
+   "state": "out",
+   "laps": null
+  },
+  {
+   "id": "akihiro-maeda",
+   "name": "Akihiro Maeda",
+   "native": "前田皓大",
+   "country": "JPN",
+   "sex": "M",
+   "yards": 59,
+   "state": "out",
+   "laps": null
+  },
+  {
+   "id": "vadim-sharkov",
+   "name": "Vadim Sharkov",
+   "native": "Шарков Вадим",
+   "country": "RUS",
+   "sex": "M",
+   "yards": 57,
+   "state": "out",
+   "laps": null
+  },
+  {
+   "id": "jonathan-ash",
+   "name": "Jonathan Ash",
+   "native": null,
+   "country": "AUS",
+   "sex": "M",
+   "yards": 56,
+   "state": "out",
+   "laps": null
+  },
+  {
+   "id": "karl-kevin-ruul",
+   "name": "Karl Kevin Ruul",
+   "native": null,
+   "country": "EST",
+   "sex": "M",
+   "yards": 56,
+   "state": "out",
+   "laps": null
+  },
+  {
+   "id": "geovane-griesang",
+   "name": "Geovane Griesang",
+   "native": null,
+   "country": "BRA",
+   "sex": "M",
+   "yards": 55,
+   "state": "out",
+   "laps": null
+  },
+  {
+   "id": "dang-trung-nguyen",
+   "name": "Dang-Trung Nguyen",
+   "native": null,
+   "country": "VIE",
+   "sex": "M",
+   "yards": 54,
+   "state": "out",
+   "laps": null
+  },
+  {
+   "id": "hiroto-komatsu",
+   "name": "Hiroto Komatsu",
+   "native": "小松広人",
+   "country": "JPN",
+   "sex": "M",
+   "yards": 54,
+   "state": "out",
+   "laps": null
+  },
+  {
+   "id": "jennifer-russo",
+   "name": "Jennifer Russo",
+   "native": null,
+   "country": "USA",
+   "sex": "F",
+   "yards": 52,
+   "state": "out",
+   "laps": null
+  },
+  {
+   "id": "ronan-pierre",
+   "name": "Ronan Pierre",
+   "native": null,
+   "country": "FRA",
+   "sex": "M",
+   "yards": 51,
+   "state": "out",
+   "laps": null
+  },
+  {
+   "id": "sunil-sharma",
+   "name": "Sunil Sharma",
+   "native": null,
+   "country": "IND",
+   "sex": "M",
+   "yards": 51,
+   "state": "out",
+   "laps": null
+  },
+  {
+   "id": "savas-lutfi-kara",
+   "name": "Savas Lutfi Kara",
+   "native": null,
+   "country": "TUR",
+   "sex": "M",
+   "yards": 50,
+   "state": "out",
+   "laps": null
+  },
+  {
+   "id": "ryan-metivier",
+   "name": "Ryan Metivier",
+   "native": null,
+   "country": "USA",
+   "sex": "M",
+   "yards": 43,
+   "state": "out",
+   "laps": null
+  },
+  {
+   "id": "luis-agustin-casajus",
+   "name": "Luis Agustin Casajus",
+   "native": null,
+   "country": "ARG",
+   "sex": "M",
+   "yards": 42,
+   "state": "out",
+   "laps": null
+  },
+  {
+   "id": "jason-williams",
+   "name": "Jason Williams",
+   "native": null,
+   "country": "BER",
+   "sex": "M",
+   "yards": 42,
+   "state": "out",
+   "laps": null
+  },
+  {
+   "id": "peter-johnston",
+   "name": "Peter Johnston",
+   "native": null,
+   "country": "IRL",
+   "sex": "M",
+   "yards": 42,
+   "state": "out",
+   "laps": null
+  },
+  {
+   "id": "david-kwiatkowski",
+   "name": "David Kwiatkowski",
+   "native": null,
+   "country": "USA",
+   "sex": "M",
+   "yards": 42,
+   "state": "out",
+   "laps": null
+  },
+  {
+   "id": "ned-phillips",
+   "name": "Ned Phillips",
+   "native": null,
+   "country": "GBR",
+   "sex": "M",
+   "yards": 40,
+   "state": "out",
+   "laps": null
+  },
+  {
+   "id": "jose-luis-guzman",
+   "name": "Jose Luis Guzman",
+   "native": null,
+   "country": "BOL",
+   "sex": "M",
+   "yards": 40,
+   "state": "out",
+   "laps": null
+  },
+  {
+   "id": "willie-david-christopher",
+   "name": "Willie David Christopher",
+   "native": null,
+   "country": "MAS",
+   "sex": "M",
+   "yards": 39,
+   "state": "out",
+   "laps": null
+  },
+  {
+   "id": "minoru-tanaka",
+   "name": "Minoru Tanaka",
+   "native": "田中実",
+   "country": "JPN",
+   "sex": "M",
+   "yards": 38,
+   "state": "out",
+   "laps": null
+  },
+  {
+   "id": "simon-mclean",
+   "name": "Simon McLean",
+   "native": null,
+   "country": "NZL",
+   "sex": "M",
+   "yards": 38,
+   "state": "out",
+   "laps": null
+  },
+  {
+   "id": "jivee-tolentino",
+   "name": "Jivee Tolentino",
+   "native": null,
+   "country": "PHI",
+   "sex": "M",
+   "yards": 36,
+   "state": "out",
+   "laps": null
+  },
+  {
+   "id": "jose-manuel-ruiz-verdugo",
+   "name": "Jose Manuel Ruiz Verdugo",
+   "native": null,
+   "country": "ESP",
+   "sex": "M",
+   "yards": 35,
+   "state": "out",
+   "laps": null
+  },
+  {
+   "id": "kenneth-vanthuyne",
+   "name": "Kenneth Vanthuyne",
+   "native": null,
+   "country": "BEL",
+   "sex": "M",
+   "yards": 35,
+   "state": "out",
+   "laps": null
+  },
+  {
+   "id": "jose-monsanto",
+   "name": "Jose Monsanto",
+   "native": null,
+   "country": "POR",
+   "sex": "M",
+   "yards": 28,
+   "state": "out",
+   "laps": null
+  },
+  {
+   "id": "jaroslav-kopriva",
+   "name": "Jaroslav Kopriva",
+   "native": null,
+   "country": "CZE",
+   "sex": "M",
+   "yards": 25,
+   "state": "out",
+   "laps": null
+  },
+  {
+   "id": "samuel-harvey",
+   "name": "Samuel Harvey",
+   "native": null,
+   "country": "NZL",
+   "sex": "M",
+   "yards": 24,
+   "state": "out",
+   "laps": null
+  },
+  {
+   "id": "thorleifur-thorleifsson",
+   "name": "Thorleifur Thorleifsson",
+   "native": null,
+   "country": "ISL",
+   "sex": "M",
+   "yards": 20,
+   "state": "out",
+   "laps": null
+  },
+  {
+   "id": "lukasz-franciszek-wrobel",
+   "name": "Lukasz Franciszek Wrobel",
+   "native": null,
+   "country": "POL",
+   "sex": "M",
+   "yards": 17,
+   "state": "out",
+   "laps": null
+  },
+  {
+   "id": "brian-enrique-pasmor-alarcon",
+   "name": "Brian Enrique Pasmor Alarcon",
+   "native": null,
+   "country": "PAR",
+   "sex": "M",
+   "yards": 16,
+   "state": "out",
+   "laps": null
+  },
+  {
+   "id": "ron-wireman",
+   "name": "Ron Wireman",
+   "native": null,
+   "country": "USA",
+   "sex": "M",
+   "yards": 6,
+   "state": "out",
+   "laps": null
+  }
+ ]
+}

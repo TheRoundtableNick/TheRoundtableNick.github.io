@@ -438,7 +438,7 @@ footer a:hover{color:var(--cool)}
   </div>
   <span class="free">FREE · NO ACCOUNT</span>
 </div></header>
-<div class="urtnavbar"><div style="max-width:1180px;margin:0 auto;padding:0 20px 10px"><nav class="urtnav"><a href="/" aria-current="page">Races</a><a href="/sponsors.html">Sponsors</a><a href="/about.html">About</a><a href="/contact.html">Contact</a></nav></div></div>
+<div class="urtnavbar"><div style="max-width:1180px;margin:0 auto;padding:0 20px 10px"><nav class="urtnav"><a href="/" aria-current="page">Races</a><a href="/upcoming/">Upcoming</a><a href="/vs/">Head to head</a><a href="/sponsors.html">Sponsors</a><a href="/about.html">About</a><a href="/contact.html">Contact</a></nav></div></div>
 
 <div class="wrap">
   <section class="urt-hero" id="hero">
@@ -526,8 +526,8 @@ footer a:hover{color:var(--cool)}
        else.</p>
   </div>
 
-  <div class="sec" id="urt-vs-cta" hidden style="display:none">Kirk Apt and Mark Heaphy have started 18 of the same races since 1994</div>
-<p hidden style="display:none">Nobody has ever been able to look at that. Put any two runners side by side across every race they have both started. <a href="/vs/">Compare two runners</a>.</p>
+  <div class="sec" id="urt-vs-cta">Kirk Apt and Mark Heaphy have started 18 of the same races since 1994</div>
+<p style="font-size:15.5px;color:var(--ink-2);max-width:62ch;margin:0 0 14px">Nobody has ever been able to look at that. Put any two runners side by side across every race they have both started. <a href="/vs/">Compare two runners</a>.</p>
 <div class="sec">The real splits behind a target finish time</div>
   <section class="prep">
     <h3>Pace charts from runners who actually finished</h3>
@@ -874,9 +874,10 @@ fetch('races.json?t='+Date.now()).then(function(r){return r.json();}).then(funct
     var g=document.getElementById('prepg'); if(!g) return;
     var seen={}, out=[];
     (live.concat(rep)).forEach(function(r){
+      /* Only races whose pace page is published get a card; a race whose newest year has none
+         falls back to its newest year that does. */
+      if(!({'badwater-135':1,'badwater-135-2000':1,'badwater-135-2001':1,'badwater-135-2002':1,'badwater-135-2003':1,'badwater-135-2004':1,'badwater-135-2005':1,'badwater-135-2006':1,'badwater-135-2007':1,'badwater-135-2008':1,'badwater-135-2009':1,'badwater-135-2010':1,'badwater-135-2011':1,'badwater-135-2012':1,'badwater-135-2013':1,'badwater-135-2015':1,'badwater-135-2016':1,'badwater-135-2017':1,'badwater-135-2018':1,'badwater-135-2019':1,'badwater-135-2021':1,'badwater-135-2022':1,'badwater-135-2023':1,'badwater-135-2024':1,'badwater-135-2025':1,'ccc-2023':1,'ccc-2024':1,'chianti-2025':1,'hardrock-100-1994':1,'hardrock-100-2001':1,'hardrock-100-2003':1,'hardrock-100-2004':1,'hardrock-100-2005':1,'hardrock-100-2006':1,'hardrock-100-2007':1,'hardrock-100-2008':1,'hardrock-100-2009':1,'hardrock-100-2010':1,'hardrock-100-2011':1,'hardrock-100-2012':1,'hardrock-100-2013':1,'hardrock-100-2014':1,'hardrock-100-2015':1,'hardrock-100-2016':1,'hardrock-100-2017':1,'hardrock-100-2018':1,'hardrock-100-2021':1,'hardrock-100-2022':1,'hardrock-100-2023':1,'hardrock-100-2024':1,'hardrock-100-2025':1,'hardrock-100-2026':1,'high-lonesome-100-2017':1,'high-lonesome-100-2018':1,'high-lonesome-100-2019':1,'high-lonesome-100-2021':1,'high-lonesome-100-2022':1,'high-lonesome-100-2023':1,'high-lonesome-100-2024':1,'high-lonesome-100-2025':1,'high-lonesome-100-2026':1,'lavaredo-2024':1,'lavaredo-2025':1,'occ-2024':1,'quad-rock-2018':1,'restonica-2025':1,'tarawera-2025':1,'tds-2024':1,'templiers-2025':1,'the-bear-100-2008':1,'the-bear-100-2009':1,'the-bear-100-2010':1,'the-bear-100-2013':1,'the-bear-100-2014':1,'the-bear-100-2015':1,'the-bear-100-2016':1,'the-bear-100-2017':1,'the-bear-100-2018':1,'the-bear-100-2019':1,'the-bear-100-2020':1,'the-bear-100-2021':1,'the-bear-100-2022':1,'the-bear-100-2023':1,'the-bear-100-2024':1,'the-bear-100-2025':1,'transgrancanaria-2024':1,'transgrancanaria-2025':1,'utmb-2022':1,'utmb-2023':1,'utmb-2024':1,'utmb-2025':1,'western-states-100-2015':1,'western-states-100-2016':1,'western-states-100-2017':1,'western-states-100-2018':1,'western-states-100-2019':1,'western-states-100-2021':1,'western-states-100-2022':1,'western-states-100-2023':1,'western-states-100-2024':1,'western-states-100-2025':1,'western-states-100-2026':1})[String(r.path||'').replace(/\/$/,'')]) return;
       if(seen[r.name]) return; seen[r.name]=1;
-      /* Only races whose pace page is published get a card; the rest were dead links. */
-      if(!({'badwater-135':1})[String(r.path||'').replace(/\/$/,'')]) return;
       /* That race's median pace per segment, from build_pace_art.py. Decorative
          in the accessibility sense: the real chart is one click away. */
       var pslug=String(r.path||'').replace(/\/$/,'');
@@ -962,7 +963,7 @@ function thisWeek(){
               r.can_track?'we can follow this one live':''].filter(Boolean).join(' · '))+'</s>'
             +'</span></a>';
         }).join('')+'</div>'
-        +'<p class="twfoot"><a href="/upcoming/">All 233 races on the calendar</a></p>';
+        +'<p class="twfoot"><a href="/upcoming/">The full calendar</a></p>';
     })
     .catch(function(){});
 }

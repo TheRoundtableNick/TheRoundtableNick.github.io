@@ -1,0 +1,92 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ULTRA-TRAIL DI CORSICA crew plan &mdash; where to be and when | UltraRunTrack</title>
+<meta name="description" content="Build a crew schedule for ULTRA-TRAIL DI CORSICA from real finisher data. Pick your runner's target time and get an arrival window at every checkpoint. Free, printable, no account.">
+<link rel="canonical" href="https://ultraruntrack.com/crew/restonica/">
+<meta name="theme-color" content="#f7f2ea">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/urt.css">
+<style>
+.cw{max-width:860px;margin:0 auto;padding:0 20px 80px}
+.cwhead{padding:52px 0 24px}
+.pick{display:flex;gap:9px;flex-wrap:wrap;margin:22px 0 8px}
+.pick button{background:var(--panel);border:1px solid var(--line-2);border-radius:999px;
+  padding:11px 18px;font-family:var(--mono);font-size:12px;color:var(--ink);cursor:pointer;
+  transition:all var(--fast) var(--ease)}
+.pick button:hover{border-color:var(--acc)}
+.pick button[aria-pressed="true"]{background:var(--acc-bright);color:#241004;
+  border-color:var(--acc-bright);font-weight:700}
+table.cwt{width:100%;border-collapse:collapse;font-size:15px;margin:20px 0 8px}
+table.cwt th{text-align:left;font-family:var(--mono);font-size:9.5px;letter-spacing:1.1px;
+  text-transform:uppercase;color:var(--ink-3);padding:0 10px 9px;
+  border-bottom:1px solid var(--line)}
+table.cwt td{padding:13px 10px;border-bottom:1px solid var(--line);
+  font-variant-numeric:tabular-nums}
+table.cwt td b{font-family:var(--display);font-size:19px;letter-spacing:-.02em}
+.win{color:var(--ink-3);font-size:12.5px;display:block;margin-top:3px}
+.thin{color:var(--acc);font-size:12px}
+.note{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--acc-bright);
+  border-radius:10px;padding:14px 16px;font-size:13.5px;color:var(--ink-2);margin:26px 0}
+@media print{header,.pick,.note,.noprint{display:none}
+  body{background:#fff}table.cwt td{padding:8px}}
+</style></head><body>
+<header><div style="max-width:860px;margin:0 auto;padding:16px 20px;display:flex;
+  align-items:center;justify-content:space-between">
+  <a class="logo" href="/" style="font-weight:800;font-size:15px">ULTRA<i>RUN</i>TRACK</a>
+  <div id="urt-search"></div>
+</div></header>
+<div class="cw">
+<div class="cwhead">
+  <span class="factlabel">Crew plan</span>
+  <h1 style="font-family:var(--display);font-size:clamp(30px,4.4vw,50px);line-height:1.04;
+    letter-spacing:-.035em;margin:0 0 12px">ULTRA-TRAIL DI CORSICA</h1>
+  <p style="font-size:16px;color:var(--ink-2);max-width:62ch;margin:0">Where to be, and
+  when. Built from 314 real finishes on this course, as run in 2026, not from a pace formula. Pick
+  the finish time you are crewing for.</p>
+</div>
+
+<div class="pick" id="pick"></div>
+<div id="plan"></div>
+
+<div class="note"><b>Read the window, not the number.</b> The bold time is the median of
+runners who finished in your target time. The range underneath is the middle half of them,
+so half of comparable runners arrived inside it and a quarter were earlier. Plan to be
+there for the early edge.
+<br><br>We do not say which checkpoints allow crew access, because we do not hold that and
+guessing would send you somewhere you are not allowed to be. Check the race's own rules.</div>
+
+<p class="noprint" style="font-size:13.5px;color:var(--ink-2)">
+<button onclick="window.print()" class="factmore">Print this</button></p>
+</div>
+<script>
+var ST=[{"name":"Padule","mile":4.37},{"name":"Aleri","mile":7.89},{"name":"Pinadellu","mile":12.92},{"name":"Calacuccia","mile":20.08},{"name":"Crucette","mile":27.04},{"name":"Ballone","mile":29.23},{"name":"Ciottulu","mile":32.57},{"name":"Ciattarinu","mile":36.67},{"name":"Soglia","mile":51.68},{"name":"Grotelle","mile":54.24},{"name":"Alzu","mile":60.54},{"name":"Corte","mile":68.3}], B=[{"target":81132,"legs":[[5818,5502,6377,52],[8504,8097,9290,52],[13342,12817,14354,52],[19161,18673,20904,52],[29972,28779,31629,52],[33409,32286,34940,52],[39358,37835,40881,52],[43518,41894,45141,52],[63758,60754,67368,52],[67014,64102,71201,52],[76116,72090,79329,52],[84570,79034,88446,52]],"n":52},{"target":100096,"legs":[[6933,6444,7517,52],[9994,9407,10728,52],[15376,14654,16165,52],[22274,21148,22941,52],[34512,33631,36007,52],[38614,37648,40610,52],[45953,44816,47908,52],[51058,49394,52742,52],[75392,73465,77301,52],[79820,78320,82027,52],[90418,89161,92958,52],[100772,98749,103800,52]],"n":52},{"target":118291,"legs":[[7700,7389,8450,52],[11030,10593,11887,52],[17232,16513,18317,52],[25032,24169,25694,52],[39504,38308,41406,52],[45192,43148,47389,52],[53536,51169,56173,52],[60077,57577,62365,52],[88116,84777,91034,52],[94084,90130,96616,52],[107326,104757,111442,52],[120098,116774,122642,52]],"n":52},{"target":131905,"legs":[[8354,7653,8903,52],[11960,11155,12651,52],[18471,17730,19501,52],[26717,25873,28502,52],[43288,42209,45997,52],[49655,48115,52334,52],[58786,56988,62104,52],[66720,63552,69666,52],[99382,96334,102877,52],[106515,102721,109156,52],[120092,118040,122120,52],[132088,129749,135108,52]],"n":52},{"target":145318,"legs":[[8764,8054,9264,52],[12720,12002,13453,52],[19642,18314,20894,52],[28422,27229,29803,52],[47725,44897,48954,52],[53875,51706,55733,52],[63909,61389,66305,52],[71916,68676,74178,52],[108916,105919,111168,52],[114798,112900,116799,52],[129358,126819,132078,52],[141746,139300,146236,52]],"n":52}], sel=2;
+function hm(s){s=Math.round(s);return Math.floor(s/3600)+':'+String(Math.floor((s%3600)/60)).padStart(2,'0');}
+function paint(){
+  var b=B[sel];
+  var h='<table class="cwt"><thead><tr><th>Checkpoint</th><th>Mile</th>'
+       +'<th>Time into race</th></tr></thead><tbody>';
+  for(var i=0;i<ST.length;i++){
+    var l=b.legs[i];
+    h+='<tr><td>'+ST[i].name+'</td><td>'+ST[i].mile+'</td><td>';
+    if(!l){ h+='<span class="thin">not enough comparable finishers to say</span>'; }
+    else{ h+='<b>'+hm(l[0])+'</b><span class="win">'+hm(l[1])+' to '+hm(l[2])
+            +' &middot; '+l[3]+' runners</span>'; }
+    h+='</td></tr>';
+  }
+  h+='</tbody></table>';
+  document.getElementById('plan').innerHTML=h;
+  [].forEach.call(document.querySelectorAll('#pick button'),function(x,i){
+    x.setAttribute('aria-pressed', i===sel?'true':'false'); });
+}
+(function(){
+  var p=document.getElementById('pick');
+  p.innerHTML=B.map(function(b,i){
+    return '<button type="button">'+hm(b.target)+' finish</button>'; }).join('');
+  [].forEach.call(p.querySelectorAll('button'),function(x,i){
+    x.addEventListener('click',function(){ sel=i; paint(); }); });
+  paint();
+})();
+</script>
+<script src="/s/search.js" defer></script>
+<script src="/urt.js" defer></script>
+</body></html>

@@ -1,12 +1,12 @@
 {
  "platform": {
-  "races": 108,
-  "events": 18,
+  "races": 107,
+  "events": 17,
   "year_from": 1994,
   "year_to": 2026,
-  "runner_races": 46219,
-  "finishes": 33123,
-  "finish_miles": 3001327,
+  "runner_races": 45604,
+  "finishes": 32612,
+  "finish_miles": 2942973,
   "by_event": {
    "badwater-135": 25,
    "hardrock-100": 24,
@@ -21,11 +21,10 @@
    "transgrancanaria": 2,
    "ccc": 2,
    "occ": 1,
-   "ptl": 1,
    "templiers": 1,
-   "saintelyon": 1,
    "tds": 1,
-   "quad-rock": 1
+   "quad-rock": 1,
+   "bigs-backyard": 1
   }
  },
  "audience": {

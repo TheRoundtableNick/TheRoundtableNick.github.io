@@ -1,0 +1,92 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ENDURANCE TRAIL crew plan &mdash; where to be and when | UltraRunTrack</title>
+<meta name="description" content="Build a crew schedule for ENDURANCE TRAIL from real finisher data. Pick your runner's target time and get an arrival window at every checkpoint. Free, printable, no account.">
+<link rel="canonical" href="https://ultraruntrack.com/crew/templiers/">
+<meta name="theme-color" content="#f7f2ea">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/urt.css">
+<style>
+.cw{max-width:860px;margin:0 auto;padding:0 20px 80px}
+.cwhead{padding:52px 0 24px}
+.pick{display:flex;gap:9px;flex-wrap:wrap;margin:22px 0 8px}
+.pick button{background:var(--panel);border:1px solid var(--line-2);border-radius:999px;
+  padding:11px 18px;font-family:var(--mono);font-size:12px;color:var(--ink);cursor:pointer;
+  transition:all var(--fast) var(--ease)}
+.pick button:hover{border-color:var(--acc)}
+.pick button[aria-pressed="true"]{background:var(--acc-bright);color:#241004;
+  border-color:var(--acc-bright);font-weight:700}
+table.cwt{width:100%;border-collapse:collapse;font-size:15px;margin:20px 0 8px}
+table.cwt th{text-align:left;font-family:var(--mono);font-size:9.5px;letter-spacing:1.1px;
+  text-transform:uppercase;color:var(--ink-3);padding:0 10px 9px;
+  border-bottom:1px solid var(--line)}
+table.cwt td{padding:13px 10px;border-bottom:1px solid var(--line);
+  font-variant-numeric:tabular-nums}
+table.cwt td b{font-family:var(--display);font-size:19px;letter-spacing:-.02em}
+.win{color:var(--ink-3);font-size:12.5px;display:block;margin-top:3px}
+.thin{color:var(--acc);font-size:12px}
+.note{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--acc-bright);
+  border-radius:10px;padding:14px 16px;font-size:13.5px;color:var(--ink-2);margin:26px 0}
+@media print{header,.pick,.note,.noprint{display:none}
+  body{background:#fff}table.cwt td{padding:8px}}
+</style></head><body>
+<header><div style="max-width:860px;margin:0 auto;padding:16px 20px;display:flex;
+  align-items:center;justify-content:space-between">
+  <a class="logo" href="/" style="font-weight:800;font-size:15px">ULTRA<i>RUN</i>TRACK</a>
+  <div id="urt-search"></div>
+</div></header>
+<div class="cw">
+<div class="cwhead">
+  <span class="factlabel">Crew plan</span>
+  <h1 style="font-family:var(--display);font-size:clamp(30px,4.4vw,50px);line-height:1.04;
+    letter-spacing:-.035em;margin:0 0 12px">ENDURANCE TRAIL</h1>
+  <p style="font-size:16px;color:var(--ink-2);max-width:62ch;margin:0">Where to be, and
+  when. Built from 1142 real finishes on this course, as run in 2025, not from a pace formula. Pick
+  the finish time you are crewing for.</p>
+</div>
+
+<div class="pick" id="pick"></div>
+<div id="plan"></div>
+
+<div class="note"><b>Read the window, not the number.</b> The bold time is the median of
+runners who finished in your target time. The range underneath is the middle half of them,
+so half of comparable runners arrived inside it and a quarter were earlier. Plan to be
+there for the early edge.
+<br><br>We do not say which checkpoints allow crew access, because we do not hold that and
+guessing would send you somewhere you are not allowed to be. Check the race's own rules.</div>
+
+<p class="noprint" style="font-size:13.5px;color:var(--ink-2)">
+<button onclick="window.print()" class="factmore">Print this</button></p>
+</div>
+<script>
+var ST=[{"name":"D\u00e9part","mile":0.0},{"name":"P10","mile":5.19},{"name":"Lauglanou","mile":6.57},{"name":"Cresse","mile":11.0},{"name":"Rozier","mile":17.62},{"name":"Truel","mile":24.63},{"name":"Massabiau","mile":28.43},{"name":"St Andr\u00e9e","mile":35.74},{"name":"Roquesalte","mile":40.43},{"name":"La Roque","mile":42.88},{"name":"Pierrefich","mile":44.44},{"name":"La Salvage","mile":47.65},{"name":"Mas de Bru","mile":52.92},{"name":"Massebiau","mile":56.34},{"name":"Cade","mile":58.37},{"name":"Pouncho","mile":60.27},{"name":"Arriv\u00e9e","mile":61.99}], B=[{"target":47964,"legs":[[10,5,21,190],[3410,3263,3598,190],[4118,3925,4348,190],[6671,6282,7023,190],[11446,10791,12002,190],[18054,16985,18658,190],[23656,22344,24332,190],[26450,25000,27162,190],[30426,28815,31329,190],[32220,30451,33229,190],[33861,32040,34968,190],[36387,34468,37557,190],[41410,39296,42837,190],[43596,41436,45040,190],[46426,44110,48177,190],[48012,45565,49923,190],[49498,46877,51398,190]],"n":190},{"target":56450,"legs":[[24,13,38,190],[3784,3623,4084,190],[4556,4378,4909,190],[7396,7122,7914,190],[12767,12304,13544,190],[20296,19561,21125,190],[26608,25717,27552,190],[29643,28854,30536,190],[34726,33485,35624,190],[36828,35453,37855,190],[38764,37355,39833,190],[41432,40093,42561,190],[47395,45816,48663,190],[49854,48346,51192,190],[53034,51605,54554,190],[54812,53513,56329,190],[56716,55136,58182,190]],"n":190},{"target":63490,"legs":[[1537,32,1555,190],[5444,4051,5679,190],[6254,4886,6512,190],[9332,7903,9636,190],[15036,13538,15635,190],[23148,21522,23804,190],[30079,28532,30885,190],[33438,31821,34279,190],[38950,37702,39809,190],[41386,40094,42265,190],[43549,42294,44338,190],[46524,45350,47485,190],[53118,51870,54152,190],[55886,54726,56799,190],[59348,58402,60436,190],[61644,60593,62708,190],[63884,62670,64808,190]],"n":190},{"target":69074,"legs":[[1552,1536,1573,190],[5750,5411,5984,190],[6624,6213,6882,190],[9848,9320,10377,190],[15915,15207,16436,190],[24708,23751,25449,190],[32216,31013,33219,190],[35854,34599,36775,190],[41695,40949,42775,190],[44320,43448,45430,190],[46532,45690,47655,190],[49726,48876,50609,190],[56940,55973,58001,190],[59885,59035,60954,190],[63728,62712,64977,190],[66154,65163,67618,190],[68763,67721,70054,190]],"n":190},{"target":77529,"legs":[[1561,1546,1579,190],[5946,5744,6134,190],[6871,6596,7078,190],[10422,9807,10715,190],[16574,15964,17314,190],[26130,25230,27050,190],[34205,33426,35358,190],[38257,37384,39503,190],[45216,43980,46425,190],[48268,46987,49492,190],[50690,49281,51895,190],[54222,52593,55484,190],[62638,60649,64271,190],[66608,64374,68257,190],[70649,68674,72717,190],[73498,71514,75787,190],[76488,74212,78832,190]],"n":190}], sel=2;
+function hm(s){s=Math.round(s);return Math.floor(s/3600)+':'+String(Math.floor((s%3600)/60)).padStart(2,'0');}
+function paint(){
+  var b=B[sel];
+  var h='<table class="cwt"><thead><tr><th>Checkpoint</th><th>Mile</th>'
+       +'<th>Time into race</th></tr></thead><tbody>';
+  for(var i=0;i<ST.length;i++){
+    var l=b.legs[i];
+    h+='<tr><td>'+ST[i].name+'</td><td>'+ST[i].mile+'</td><td>';
+    if(!l){ h+='<span class="thin">not enough comparable finishers to say</span>'; }
+    else{ h+='<b>'+hm(l[0])+'</b><span class="win">'+hm(l[1])+' to '+hm(l[2])
+            +' &middot; '+l[3]+' runners</span>'; }
+    h+='</td></tr>';
+  }
+  h+='</tbody></table>';
+  document.getElementById('plan').innerHTML=h;
+  [].forEach.call(document.querySelectorAll('#pick button'),function(x,i){
+    x.setAttribute('aria-pressed', i===sel?'true':'false'); });
+}
+(function(){
+  var p=document.getElementById('pick');
+  p.innerHTML=B.map(function(b,i){
+    return '<button type="button">'+hm(b.target)+' finish</button>'; }).join('');
+  [].forEach.call(p.querySelectorAll('button'),function(x,i){
+    x.addEventListener('click',function(){ sel=i; paint(); }); });
+  paint();
+})();
+</script>
+<script src="/s/search.js" defer></script>
+<script src="/urt.js" defer></script>
+</body></html>
