@@ -50,38 +50,46 @@
 
 <section class="sh-wrap races" id="races">
   <div class="hd"><h2 class="sh-h2">Every race, ready to replay</h2>
-    <p class="sh-lede" id="claim"></p>
-    <div class="flt"><label for="rc-f">Show</label><select id="rc-f"><option value="">All races</option></select></div></div>
+        <div class="flt"><label for="rc-f">Show</label><select id="rc-f"><option value="">All races</option></select></div></div>
+  <dl class="score" id="score" hidden></dl>
   <table class="rt"><thead><tr><th class="y">Year</th><th>Race</th><th class="d">Distance</th><th>Winner</th><th class="t">Winning time</th><th class="f">Finished</th></tr></thead><tbody id="rc-b"></tbody></table>
-  <p class="more"><button type="button" class="sh-btn2" id="rc-more" hidden></button></p>
+  <p class="more"><button type="button" class="sh-btn3" id="rc-more" hidden></button></p>
 </section>
 
-<section class="by" aria-labelledby="by-h"><div class="sh-wrap"><div class="sh-panel by-p">
+<section class="ppl" id="runners" aria-labelledby="ppl-h">
+  <div class="sh-wrap hd"><h2 class="sh-h2" id="ppl-h">Our archive, by UTMB Index</h2><p class="sh-lede" id="ppl-t">Every runner here has a page, first place or last.</p></div>
+  <div class="fc" id="urt-faces"></div>
+  <div class="sh-wrap fc-e"><button type="button" class="sh-go" id="fc-more" hidden></button><p class="foot">Photos and index: UTMB World.</p></div>
+</section>
+
+<section class="how"><div class="sh-wrap">
+  <h2 class="sh-h2">No trackers. Just the splits.</h2>
+  <p>Most of these races put no GPS on the runners. We read the official checkpoint times and place each runner between two of them. Nobody is ever drawn past a checkpoint they have not reached.</p>
+  <div class="how-c" id="how-c"></div>
+</div></section>
+
+<section class="rec" aria-labelledby="rec-h"><div class="sh-wrap">
+  <h2 class="sh-h2" id="rec-h">Fastest in our archive</h2>
+  <div class="rec-g" id="rec-g"></div>
+  <p class="cap">Each dot is one year’s winning time. Lower is faster.</p>
+</div></section>
+
+<section class="duo" id="duo" aria-labelledby="duo-h"><div class="sh-wrap">
+  <h2 class="sh-h2" id="duo-h">Put two runners side by side</h2>
+  <div class="duo-c" id="duo-c"></div>
+  <div class="duo-s"><p class="sh-lede" id="duo-t">Pick any two and see every race they have both started.</p>
+    <a class="sh-btn3" id="duo-go" href="/vs/">Compare two runners</a></div>
+</div></section>
+
+<section class="by" aria-labelledby="by-h"><div class="sh-wrap by-p">
+  <div class="by-n" id="by-n" aria-hidden="true"></div>
   <div class="by-say"><h2 class="sh-h2" id="by-h">A backyard ultra ends when one runner is left.</h2>
     <p id="by-t">One loop, every hour, on the hour.</p>
     <a class="by-go" href="/bigs-backyard-2025/">Replay it yard by yard</a></div>
   <div class="by-c" id="by-c"></div>
-</div></div></section>
-
-<section class="sh-wrap ppl" id="runners">
-  <div class="hd"><h2 class="sh-h2">The runners</h2><p class="sh-lede" id="ppl-t">Every runner here has a page, first place or last.</p></div>
-  <div class="fc" id="urt-faces"></div>
-  <p class="more"><button type="button" class="sh-btn2" id="fc-more" hidden></button></p>
-</section>
-
-<section class="rec" aria-labelledby="rec-h"><div class="sh-wrap">
-  <div class="hd"><h2 class="sh-h2" id="rec-h">Fastest in our archive</h2></div>
-  <div class="rec-g" id="rec-g"></div>
-  <p class="cap">Each dot is one year’s winning time. Lower is faster.</p>
-  <div class="fact" id="urt-fact" hidden><p id="fact-b"></p><button type="button" class="sh-btn2" id="fact-n">Another fact</button></div>
 </div></section>
 
-<section class="duo" id="duo" aria-labelledby="duo-h"><div class="sh-wrap">
-  <div class="duo-s"><h2 class="sh-h2" id="duo-h">Put two runners side by side</h2>
-    <p class="sh-lede" id="duo-t">Pick any two and see every race they have both started.</p>
-    <a class="by-go" id="duo-go" href="/vs/">Compare two runners</a></div>
-  <div class="duo-c" id="duo-c"></div></div>
-</section>
+<section class="sh-wrap fact" id="urt-fact" hidden><h2>From the archive</h2><p id="fact-b"></p><button type="button" class="sh-go" id="fact-n">Another fact</button></section>
 
 <section class="sh-wrap nw" id="news" hidden>
   <div class="hd"><h2 class="sh-h2">In the sport</h2></div>
@@ -89,27 +97,28 @@
   <p class="foot" id="urt-newsfoot"></p>
 </section>
 
-<section class="sh-wrap two">
-  <div id="up"><h2 class="sh-h2">Next on the calendar</h2><div class="up-l" id="up-l"></div>
-    <a class="sh-btn2" href="/upcoming/" id="up-all">See every upcoming race</a></div>
-  <div id="plan"><h2 class="sh-h2">Plan your own race</h2>
-    <p>Pace charts show the real splits of runners who finished in your target time. Crew plans turn them into arrival windows. Pacing at Badwater? <a class="sh-link" href="/badwater-135/pace/">Open the pacer guide</a>.</p>
-    <div class="pl-l" id="prepg"></div>
-    <button type="button" class="sh-btn2" id="pl-more" hidden></button></div>
+<section class="sh-wrap up" id="up">
+  <div class="hd"><h2 class="sh-h2">Next on the calendar</h2><a class="sh-go" href="/upcoming/" id="up-all">See every upcoming race</a></div>
+  <div class="up-l" id="up-l"></div>
 </section>
 
-<section class="how"><div class="sh-wrap">
-  <h2 class="sh-h2">No trackers. Just the splits.</h2>
-  <div><p>Most of these races put no GPS on the runners. The only hard truth is the time each one crosses a checkpoint. We read those official times and place every runner between them.</p>
-    <p>A runner is never drawn past a checkpoint they have not reached.</p></div>
-  <div><p>Put on a race? If your timing publishes checkpoint splits, your race can have a replay too. It costs you nothing and your runners carry nothing.</p>
-    <p><a class="sh-btn2" href="/race-directors.html">For race directors</a></p></div>
-</div></section>
+<section class="sh-wrap plan" id="plan">
+  <div><h2 class="sh-h2">Plan your own race</h2>
+    <p class="sh-lede">Pace charts show the real splits of runners who finished in your target time. Crew plans turn them into arrival windows.</p>
+    <a class="sh-go" href="/badwater-135/pace/">Pacing at Badwater? Open the pacer guide</a></div>
+  <div><div class="pl-l" id="prepg"></div>
+    <button type="button" class="sh-go" id="pl-more" hidden></button></div>
+</section>
+
+<section class="rdb"><div class="sh-wrap"><p><b>Put on a race?</b> If your timing publishes checkpoint splits, it can have a replay too. It costs you nothing and your runners carry nothing.</p>
+  <a class="sh-go" href="/race-directors.html">For race directors</a></div></section>
+
+
 <noscript><p class="sh-wrap">This page draws its replay and tables with JavaScript. <a href="/upcoming/">Upcoming races</a>, <a href="/crew/">crew plans</a> and <a href="/about.html">about the site</a> work without it.</p></noscript>
 </main>
 <script src="/follow.js" defer></script>
 <script src="/home.js" defer></script>
-<!--sh-ft--><footer class="sh-ft"><div class="sh-wrap"><div><a class="sh-logo" href="/"><svg viewBox="0 0 64 64" width="30" height="30" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#0d1117"/><rect x="1" y="1" width="62" height="62" rx="13" fill="none" stroke="#222c3a" stroke-width="1.5"/><g stroke="#3a4657" stroke-width="1.6" stroke-linecap="round"><path d="M14 47.5v4"/><path d="M27 47.5v4"/><path d="M40 47.5v4"/><path d="M53 47.5v4"/></g><path d="M8 44 L18 38 L24 26 L31 33 L38 17 L45 25 L52 14 L58 20" fill="none" stroke="#ff7a1a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="31" cy="33" r="5.4" fill="#0d1117"/><circle cx="31" cy="33" r="3.9" fill="#35d0ff"/></svg><span>ULTRA<i>RUN</i>TRACK</span></a><p>Race replays and results for ultramarathons. An independent fan project, not affiliated with any race organiser.</p><p>Timing data belongs to the races and their timing partners. Positions between checkpoints are estimates, not GPS.</p><p>Built by <a href="https://forgebuiltai.com" target="_blank" rel="noopener">Forge Built AI</a></p></div><div><b>Follow</b><a href="/#races">Race replays</a><a href="/upcoming/">Upcoming races</a><a href="/vs/">Head to head</a><a href="https://www.instagram.com/ultraruntrack/" target="_blank" rel="me noopener">Instagram</a></div><div><b>Run or crew</b><a href="/#plan">Pace charts</a><a href="/crew/">Crew plans</a><a href="/race-directors.html">For race directors</a><a href="/sponsors.html">Sponsors</a></div><div><b>The site</b><a href="/about.html">About</a><a href="/contact.html">Contact</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a></div></div></footer><!--/sh-ft-->
+<!--sh-ft--><footer class="sh-ft"><div class="sh-wrap"><div><a class="sh-logo" href="/"><svg viewBox="0 0 64 64" width="30" height="30" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#0d1117"/><rect x="1" y="1" width="62" height="62" rx="13" fill="none" stroke="#222c3a" stroke-width="1.5"/><g stroke="#3a4657" stroke-width="1.6" stroke-linecap="round"><path d="M14 47.5v4"/><path d="M27 47.5v4"/><path d="M40 47.5v4"/><path d="M53 47.5v4"/></g><path d="M8 44 L18 38 L24 26 L31 33 L38 17 L45 25 L52 14 L58 20" fill="none" stroke="#ff7a1a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="31" cy="33" r="5.4" fill="#0d1117"/><circle cx="31" cy="33" r="3.9" fill="#35d0ff"/></svg><span>ULTRA<i>RUN</i>TRACK</span></a><p>Race replays and results for ultramarathons. An independent fan project, not affiliated with any race organiser.</p><p><a href="https://www.instagram.com/ultraruntrack/" target="_blank" rel="me noopener">UltraRunTrack on Instagram</a></p></div><div><b>Watch</b><a href="/#races">Race replays</a><a href="/upcoming/">Upcoming races</a><a href="/vs/">Head to head</a></div><div><b>Run or crew</b><a href="/#plan">Pace charts</a><a href="/crew/">Crew plans</a><a href="/race-directors.html">For race directors</a><a href="/sponsors.html">Sponsors</a></div><div><b>The site</b><a href="/about.html">About</a><a href="/contact.html">Contact</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a></div><div class="sh-base"><p>Timing data belongs to the races and their timing partners. Positions between checkpoints are estimates, not GPS.</p></div></div></footer><!--/sh-ft-->
 <script src="/s/search.js" defer></script><script src="/shell.js" defer></script>
 </body>
 </html>

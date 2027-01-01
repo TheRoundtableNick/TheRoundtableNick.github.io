@@ -44,13 +44,16 @@ function hero(reg) {
     var lo = Infinity, hi = -Infinity; P.forEach(function (p) { lo = Math.min(lo, p[1]); hi = Math.max(hi, p[1]); });
     /* The race clock in the race's own time zone. Badwater runs in California in July, UTC minus 7. */
     var local = new Date(gun - 7 * 3600e3);
-    H = { run: run, P: P, lo: lo, hi: hi, span: span + 900, mi: C.total_miles, st: C.stations, local: local, T: 9.35 * 3600, rate: span / 110, on: !still, seen: true, x: [] };
+    H = { run: run, P: P, lo: lo, hi: hi, span: span + 900, mi: C.total_miles, st: C.stations, local: local, T: 0, rate: span / 120, on: !still, seen: true, x: [] };
     var bl = /([\d,]+) feet below sea level.*? at ([\d,]+) feet/.exec(race.blurb || ''); if (bl) { H.low = bl[1]; H.top = bl[2]; }
     var fin = L.counts.finished, all = L.runners.length;
     $('hr-h1').innerHTML = fin + ' of ' + all + ' made it. <em>Watch it happen.</em>';
-    $('hr-sub').textContent = race.name + ', ' + race.year + '. ' + num(Math.round(C.total_miles)) + ' miles from Death Valley to Mt. Whitney. Every dot is a runner, placed by official checkpoint times.';
+    $('hr-sub').textContent = race.name + ', ' + race.year + '. Every dot is a runner, placed by official checkpoint times. One of ' + num(reg.length) + ' race replays here. Free, no account.';
     $('hr-go').href = '/' + slug + '/';
     $('hr-r').max = Math.round(H.span / 60);
+    /* open as the first runner reaches the finish, with the rest strung out along the course */
+    H.T = Math.min.apply(0, run.filter(function (r) { return r.fin; }).map(function (r) { return r.end; })) + 240;
+    how();
     band(); size(); play(H.on); draw(0); tower();
     addEventListener('resize', function () { size(); draw(0); });
     $('hr-play').onclick = function () { play(!H.on); };
@@ -77,8 +80,8 @@ function size() {
   var cv = $('hr-cv'), b = cv.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1);
   H.w = b.width; H.h = b.height; cv.width = H.w * d; cv.height = H.h * d; H.g = cv.getContext('2d'); H.g.setTransform(d, 0, 0, d, 0, 0);
   var s = $('hr-stage').getBoundingClientRect(), sm = H.w < 700;
-  H.sm = sm; H.x0 = s.left + (sm ? 22 : 20); H.x1 = H.w - (sm ? 24 : 72);
-  H.yb = s.bottom - b.top - (sm ? 40 : 46); H.rel = sm ? 190 : Math.min(330, H.h * .44);
+  H.sm = sm; H.x0 = s.left + (sm ? 22 : 20); H.x1 = sm ? H.w - 40 : s.right - 2; H.xr = sm ? H.w - 14 : Math.min(H.w - 24, s.right + 46);
+  H.yb = s.bottom - b.top - (sm ? 40 : 46); H.rel = sm ? 205 : Math.min(318, H.h * .43);
 }
 function X(m) { return H.x0 + (H.x1 - H.x0) * m / H.mi; }
 function Y(e) { return H.yb - H.rel * (e - H.lo) / (H.hi - H.lo); }
@@ -105,7 +108,8 @@ function draw(dt) {
   g.save(); g.clip(); g.lineWidth = 1;
   for (i = 1; i < 15; i++) { g.strokeStyle = 'rgba(255,150,80,' + (.3 * (1 - i / 15)).toFixed(3) + ')'; ridge(g, (function (q) { return function (e) { return (H.yb - Y(e)) * q + q * 26; }; })(i / 15)); g.stroke(); }
   g.restore();
-  ridge(g, function () { return 0; }); g.strokeStyle = '#ff7a1a'; g.lineWidth = sm ? 2 : 2.5; g.lineJoin = 'round'; g.stroke();
+  g.fillStyle = 'rgba(11,16,23,.55)'; g.fillRect(H.x1, Y(H.hi), W - H.x1, H.h);
+  ridge(g, function () { return 0; }); G = g.createLinearGradient(H.x1, 0, W, 0); G.addColorStop(0, '#ff7a1a'); G.addColorStop(1, 'rgba(255,122,26,.25)'); g.strokeStyle = G; g.lineWidth = sm ? 2 : 2.5; g.lineJoin = 'round'; g.stroke();
   /* checkpoints */
   var show = sm ? { FC: 1, TP: 1, DW: 1, FIN: 1 } : { FC: 1, SPW: 1, TP: 1, PS: 1, DW: 1, KLR: 1, LP: 1, FIN: 1 };
   g.textBaseline = 'alphabetic';
@@ -113,13 +117,13 @@ function draw(dt) {
     var end = s.mile >= H.mi - .1; if (!show[s.code] && !end) return;
     var x = X(s.mile), y = Y(elev(s.mile));
     g.strokeStyle = 'rgba(255,255,255,.28)'; g.lineWidth = 1; g.beginPath(); g.moveTo(x, y + 5); g.lineTo(x, H.yb + 10); g.stroke();
-    g.textAlign = end ? 'right' : 'center'; var tx = end ? W - (sm ? 14 : 24) : x;
-    g.fillStyle = '#fff'; g.font = '650 ' + (sm ? 12 : 14) + 'px Archivo,sans-serif'; g.fillText(s.name, tx, H.yb + 26);
+    g.textAlign = end ? 'right' : 'center'; var tx = end ? H.xr : x;
+    g.fillStyle = '#fff'; g.font = '650 ' + (sm ? 13 : 14) + 'px Archivo,sans-serif'; g.fillText(s.name, tx, H.yb + 26);
     if (!sm) { g.fillStyle = '#aeb9c6'; g.font = '400 13px Archivo,sans-serif'; g.fillText('mile ' + Math.round(s.mile), tx, H.yb + 43); }
   });
   g.fillStyle = '#fff'; g.font = '650 ' + (sm ? 12 : 14) + 'px Archivo,sans-serif';
-  if (H.top) { g.textAlign = 'right'; g.fillText(H.top + ' ft', W - (sm ? 14 : 24), Y(H.hi) - 12); }
-  if (H.low && !sm) { g.textAlign = 'left'; g.fillText(H.low + ' ft below sea level', H.x0 - (sm ? 2 : 20), Y(elev(4)) - 12); }
+  if (H.top && !H.hot) { g.textAlign = 'right'; g.fillText(H.top + ' ft', H.xr, Y(H.hi) - 12); }
+  if (H.low && !sm) { g.textAlign = 'left'; g.fillText(H.st[0].name, H.x0 - 20, H.yb + 26); g.fillStyle = '#aeb9c6'; g.font = '400 13px Archivo,sans-serif'; g.fillText(H.low + ' ft below sea level', H.x0 - 20, H.yb + 43); }
   /* runners */
   var on = [], done = 0, out = 0, stop = {};
   H.run.forEach(function (r) {
@@ -127,15 +131,15 @@ function draw(dt) {
     if (m === -1) { if (r.fin) done++; else { out++; var k = r.w[r.w.length - 1][1]; stop[k] = (stop[k] || 0) + 1; } } else on.push(r);
   });
   Object.keys(stop).forEach(function (k) {
-    for (var j = 0; j < stop[k]; j++) { var x = X(+k) + 9 + j * 10, y = Y(elev(+k)) + 15; g.strokeStyle = '#c9d2dc'; g.lineWidth = 1.6; g.beginPath(); g.moveTo(x - 3, y - 3); g.lineTo(x + 3, y + 3); g.moveTo(x + 3, y - 3); g.lineTo(x - 3, y + 3); g.stroke(); }
+    for (var j = 0; j < stop[k]; j++) { var x = X(+k) + 9 + j * 10, y = Y(elev(+k)) - 7; g.strokeStyle = '#fff'; g.lineWidth = 2; g.beginPath(); g.moveTo(x - 3, y - 3); g.lineTo(x + 3, y + 3); g.moveTo(x + 3, y - 3); g.lineTo(x - 3, y + 3); g.stroke(); }
   });
   on.sort(function (a, b) { return (b.m || 0) - (a.m || 0); });
-  var R = sm ? 2.3 : 4.6, put = [], lead = null, back = null;
+  var R = sm ? 2.6 : 4.8, cap = sm ? 46 : 120, put = [], lead = null, back = null;
   on.forEach(function (r, i) {
     if (r.m == null) r.m = 0;
     var x = X(r.m), y = Y(elev(r.m)) - R - 1, l = 0, hit = true;
     while (hit && l < 400) { hit = false; for (var j = put.length - 1; j >= 0 && j > put.length - 60; j--) { var dx = put[j][0] - x; if (Math.abs(dx) < 2 * R + .6) { var dy = put[j][1] - (y - l), q = 2 * R + .6; if (dx * dx + dy * dy < q * q) { hit = true; break; } } } if (hit) l += 2; }
-    put.push([x, y - l]); r.lift += dt ? (l - r.lift) * Math.min(1, dt * 7) : l - r.lift;
+    if (l > cap) l = i * 13 % cap; put.push([x, y - l]); r.lift += dt ? (l - r.lift) * Math.min(1, dt * 7) : l - r.lift;
     r.px = x; r.py = y - r.lift; if (!i) lead = r; back = r;
   });
   for (i = on.length - 1; i >= 0; i--) { var r = on[i]; g.beginPath(); g.arc(r.px, r.py, i ? R : R + 1.6, 0, 7); g.fillStyle = i ? '#fff6ea' : '#ff7a1a'; g.fill(); g.lineWidth = i ? 1 : 2; g.strokeStyle = i ? 'rgba(20,12,6,.75)' : '#fff'; g.stroke(); }
@@ -145,9 +149,21 @@ function draw(dt) {
     g.font = '700 ' + (sm ? 13 : 15) + 'px Archivo,sans-serif'; var w = g.measureText(t).width / 2; g.textAlign = 'center'; g.fillStyle = '#fff';
     g.fillText(t, Math.max(14 + w, Math.min(W - 14 - w, r.px)), top);
   }
-  if (lead && lead.m > 3) { tag(lead, lead.n + ', mile ' + Math.floor(lead.m), sm ? 30 : 42); if (!sm && back !== lead && lead.m - back.m > 24 && back.m > 1) tag(back, back.n + ', mile ' + Math.floor(back.m), 42); }
+  /* the finish corner belongs to the leaderboard on a wide screen and to the peak's label on a phone */
+  H.hot = lead && lead.px > W - 130;
+  if (lead && lead.m > 3 && (sm ? !H.hot : lead.px < W - 400)) tag(lead, lead.n + ', mile ' + Math.floor(lead.m), sm ? 30 : 42);
+  if (back && back !== lead && lead.m - back.m > 24 && back.m > 1) {
+    /* nobody is behind the last runner, so the label runs back over the empty course, clear of the hills under it */
+    var bt = (sm ? 'Last: ' : 'Last on course: ') + back.n + ', mile ' + Math.floor(back.m), by = back.py - (sm ? 24 : 34);
+    g.font = '700 ' + (sm ? 13 : 15) + 'px Archivo,sans-serif'; var bw = g.measureText(bt).width, bx = back.px - 10;
+    if (bx - bw > 10) {
+    H.P.forEach(function (q) { var qx = X(q[0]); if (qx > bx - bw - 10 && qx < bx + 6) by = Math.min(by, Y(q[1]) - 14); });
+    g.strokeStyle = 'rgba(255,255,255,.7)'; g.lineWidth = 1; g.beginPath(); g.moveTo(back.px, back.py - 8); g.lineTo(back.px, by + 5); g.stroke();
+    g.textAlign = 'right'; g.fillStyle = '#fff'; g.fillText(bt, bx, by + 4);
+    }
+  }
   H.c = [on.length, done, out];
-  $('hr-t').textContent = hm(T);
+  $('hr-t').innerHTML = hm(T) + '<small>elapsed</small>';
   var d = new Date(+H.local + T * 1000), h = d.getUTCHours();
   $('hr-d').textContent = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][d.getUTCDay()] + ', ' + (h % 12 || 12) + ':' + ('0' + d.getUTCMinutes()).slice(-2) + (h < 12 ? ' AM' : ' PM');
   if (document.activeElement !== $('hr-r') || H.on) $('hr-r').value = T / 60;
@@ -161,7 +177,7 @@ function tower() {
   $('hr-tower').innerHTML = '<h2>' + (all ? 'Finishers, by official time' : 'Furthest along the course') + '</h2><ol>' + a.concat(b).slice(0, 5).map(function (r, i) {
     return '<li><b>' + (i + 1) + '</b><a>' + esc(r.n) + '</a><span>' + (r.m === -1 ? hm(r.ft) : 'mile ' + Math.floor(r.m)) + '</span></li>';
   }).join('') + '</ol>';
-  $('hr-cnt').innerHTML = [['On course', H.c[0]], ['Finished', H.c[1]], ['Stopped', H.c[2]]].map(function (x) { return '<div><b>' + x[1] + '</b>' + x[0] + '</div>'; }).join('');
+  $('hr-cnt').innerHTML = [['On course', H.c[0]], ['Finished', H.c[1]], ['Stopped', H.c[2]]].map(function (x) { return '<div><b>' + x[1] + '</b>' + (x[0] === 'Stopped' ? '× ' : '') + x[0] + '</div>'; }).join('');
 }
 function play(on) {
   H.on = on; $('hr-play').setAttribute('aria-label', on ? 'Pause the replay' : 'Play the replay');
@@ -176,8 +192,23 @@ function tick(n) {
   draw(dt); tower(); requestAnimationFrame(tick);
 }
 
+/* the method, drawn with one runner's real splits */
+function how() {
+  var w = H.run.filter(function (r) { return r.fin; }).sort(function (a, b) { return a.ft - b.ft; })[0]; if (!w || w.w.length < 5) return;
+  var a = w.w[3], b = w.w[4], na, nb; H.st.forEach(function (s) { if (s.mile === a[1]) na = s.name; if (s.mile === b[1]) nb = s.name; }); if (!na || !nb) return;
+  var ta = a[0] - w.off, tb = b[0] - w.off, t = Math.round((ta + (tb - ta) * .6) / 900) * 900, m = a[1] + (b[1] - a[1]) * (t - ta) / (tb - ta);
+  function go() {
+    var W = $('how-c').clientWidth, sm = W < 500, L = 8, R = W - 8, y = 96, x = L + (R - L) * (m - a[1]) / (b[1] - a[1]);
+    $('how-c').innerHTML = '<svg viewBox="0 0 ' + W + ' 176" role="img" aria-label="' + esc(w.n) + ' placed between two checkpoint times"><line x1="' + L + '" x2="' + R + '" y1="' + y + '" y2="' + y + '" stroke="#cdb79c" stroke-width="4" stroke-dasharray="2 8" stroke-linecap="round"/><line x1="' + L + '" x2="' + x + '" y1="' + y + '" y2="' + y + '" stroke="#ff7a1a" stroke-width="5"/>' +
+      '<line x1="' + L + '" x2="' + L + '" y1="' + (y - 20) + '" y2="' + (y + 20) + '" stroke="#141d26" stroke-width="4"/><line x1="' + R + '" x2="' + R + '" y1="' + (y - 20) + '" y2="' + (y + 20) + '" stroke="#141d26" stroke-width="4"/><circle cx="' + x + '" cy="' + y + '" r="12" fill="#ff7a1a" stroke="#fff" stroke-width="3.5"/>' +
+      '<text class="k" x="' + (L - 8) + '" y="' + (y + 46) + '">' + esc(na) + '</text><text x="' + (L - 8) + '" y="' + (y + 67) + '">mile ' + a[1] + ', official time ' + hm(ta) + '</text><text class="k" x="' + (R + 8) + '" y="' + (y + 46) + '" text-anchor="end">' + esc(nb) + '</text><text x="' + (R + 8) + '" y="' + (y + 67) + '" text-anchor="end">mile ' + b[1] + (sm ? ', ' : ', official time ') + hm(tb) + '</text>' +
+      '<text class="v o" x="' + x + '" y="' + (y - 54) + '" text-anchor="middle">mile ' + Math.floor(m) + '</text><text x="' + x + '" y="' + (y - 30) + '" text-anchor="middle">' + esc(w.n) + ' at ' + hm(t) + ', placed by pace</text></svg>';
+  }
+  go(); addEventListener('resize', go);
+}
+
 /* ------------------------------------------------------------------ race table */
-var RC = [], small = innerWidth < 701, first = small ? 6 : 10, lim = first;
+var RC = [], small = innerWidth < 701, first = small ? 6 : 8, lim = first;
 function rows() {
   var f = $('rc-f').value, a = RC.filter(function (r) { return !f || r.name === f; }), seen = {},
       s = f || lim > first ? a : a.filter(function (r) { return !seen[r.name] && (seen[r.name] = 1); }).slice(0, lim);
@@ -206,6 +237,8 @@ function yard(reg) {
   get('/bigs-backyard-2025/yards.json').then(function (D) {
     if (!D) return; var R = D.runners, F = R.length, N = D.current_yard, w = R.filter(function (r) { return r.state === 'winner'; })[0], as = R.filter(function (r) { return r.state === 'assist'; })[0], row = RC.filter(function (r) { return r.format === 'backyard'; })[0];
     if (row && w) { row.winner = w.name; row.wt = w.yards + ' yards'; row.note = '1 of ' + F + ' left standing'; rows(); }
+    $('by-h').textContent = 'hours. One runner left.'; $('by-n').innerHTML = '<span data-n="' + w.yards + '">' + w.yards + '</span>'; counters($('by-n'));
+    $('by-h').setAttribute('aria-label', w.yards + ' hours. One runner left.');
     $('by-t').innerHTML = D.yard_miles.toFixed(3) + ' miles, every hour, on the hour. At ' + esc(D.name) + ' in ' + D.year + ', ' + F + ' started. <b>' + esc(w.name) + '</b> was still going after ' + w.yards + ' hours and ' + num(Math.round(w.yards * D.yard_miles)) + ' miles.';
     function left(n) { return R.filter(function (r) { return r.yards >= n; }).length; }
     function go() {
@@ -226,15 +259,26 @@ function yard(reg) {
 function faces() {
   Promise.all([get('/faces.json'), get('/s/index.json')]).then(function (a) {
     var f = (a[0] && a[0].faces) || []; if (!f.length) return;
-    if (a[1] && a[1].athletes) $('ppl-t').textContent = num(a[1].athletes) + ' runners have a page here, first place or last. Here are ' + f.length + ' of them, ranked by UTMB Index, the number on each photo.';
+    if (a[1] && a[1].athletes) $('ppl-t').textContent = num(a[1].athletes) + ' runners have a page here, those who finished and those who stopped.';
     f = f.slice().sort(function (p, q) { return q.x - p.x; });
+    /* the first five stand as a full width line up, the rest open as a grid under them */
     $('urt-faces').innerHTML = f.map(function (r, i) {
-      var n = nm(r.n), ini = n.split(' ').map(function (w) { return w[0]; }).slice(0, 2).join('');
-      return '<a href="/a/' + esc(r.p) + '"' + (i > 5 ? ' hidden' : '') + '><span class="ph">' + esc(ini) + '<img ' + (i > 5 ? 'data-src' : 'src') + '="' + esc(r.i.replace('c_fill,g_face,h_320,w_320', 'c_thumb,g_face,z_0.55,h_400,w_370')) + '" alt="" decoding="sync" referrerpolicy="no-referrer" onerror="this.remove()">' + (r.x ? '<em>' + esc(r.x) + '</em>' : '') + '</span><b>' + esc(n) + '</b></a>';
+      var n = nm(r.n), big = i < 5, ini = n.split(' ').map(function (w) { return w[0]; }).slice(0, 2).join(''), u = r.i.replace('c_fill,g_face,h_320,w_320', big ? 'c_fill,g_face,h_900,w_640' : 'c_thumb,g_face,z_0.55,h_400,w_370');
+      return '<a class="' + (big ? 'big' : 'sm') + '" href="/a/' + esc(r.p) + '"' + (big ? '' : ' hidden') + '><span class="ph">' + esc(ini) + '<img ' + (big ? 'src' : 'data-src') + '="' + esc(u) + '" alt="" decoding="sync" referrerpolicy="no-referrer" onerror="this.remove()"></span><span class="cp">' + (r.x ? '<em data-n="' + esc(r.x) + '">' + esc(r.x) + '</em>' : '') + '<b>' + esc(n) + '</b></span></a>';
     }).join('');
-    var b = $('fc-more'); b.hidden = f.length < 7; b.textContent = 'See all ' + f.length;
-    b.onclick = function () { b.parentNode.hidden = true; [].forEach.call($('urt-faces').children, function (e, i) { e.hidden = false; var m = e.querySelector('[data-src]'); if (m) { m.loading = 'lazy'; m.src = m.dataset.src; } if (i === 6) e.focus(); }); };
+    counters($('urt-faces'));
+    var b = $('fc-more'); b.hidden = f.length < 6; b.textContent = 'See all ' + f.length;
+    b.onclick = function () { b.hidden = true; [].forEach.call($('urt-faces').children, function (e, i) { e.hidden = false; var m = e.querySelector('[data-src]'); if (m) { m.loading = 'lazy'; m.src = m.dataset.src; } if (i === 5) e.focus(); }); };
   });
+}
+/* Real totals, printed as text first. Each one runs up to its own true value the first time it is scrolled to. */
+function counters(root) {
+  if (still || !('IntersectionObserver' in window)) return;
+  var io = new IntersectionObserver(function (es) { es.forEach(function (e) {
+    if (!e.isIntersecting || scrollY < 40) return; io.unobserve(e.target); var el = e.target, n = +el.dataset.n, t0 = performance.now();
+    (function step(t) { var k = Math.min(1, Math.max(0, (t - t0) / 900)); k = 1 - Math.pow(1 - k, 4); el.textContent = num(Math.round(n * (k < 1 ? .6 + .4 * k : 1))); if (k < 1) requestAnimationFrame(step); }(t0));
+  }); }, { threshold: .4 });
+  [].forEach.call(root.querySelectorAll('[data-n]'), function (e) { if (/^\d+$/.test(e.dataset.n)) io.observe(e); });
 }
 /* ------------------------------------------------------------------ records */
 function records(reg) {
@@ -246,13 +290,13 @@ function records(reg) {
     });
     if (rec.length) {
       var ys = rec.map(function (r) { return r.yr; }), one = ys.every(function (y) { return y === ys[0]; });
-      if (one && rec.length === 3) $('rec-h').textContent = 'Three archive bests fell in ' + ys[0];
+      if (one && rec.length === 3) $('rec-h').textContent = ys[0] + ' broke three archive bests';
       $('rec-g').innerHTML = rec.slice(0, 3).map(function (r) {
         var a = RC.filter(function (x) { return x.name === r.race; }), me = a.filter(function (x) { return x.year === r.yr; })[0], pts = a.map(function (x) { return [x.year, x.year === r.yr ? secs(r.t) : secs(x.winner_time)]; }).filter(function (p) { return p[1]; }).sort(function (p, q) { return p[0] - q[0]; });
         var y0 = pts[0][0], y1 = pts[pts.length - 1][0], lo = Math.min.apply(0, pts.map(function (p) { return p[1]; })), hi = Math.max.apply(0, pts.map(function (p) { return p[1]; }));
         var x = function (y) { return 8 + 334 * (y - y0) / (y1 - y0); }, v = function (s) { return 12 + 92 * (hi - s) / (hi - lo); }, s = '<svg viewBox="0 0 350 136" role="img" aria-label="Winning times from ' + y0 + ' to ' + y1 + '">';
-        s += '<line x1="0" x2="350" y1="112" y2="112" stroke="#cfbda3"/>';
-        pts.forEach(function (p) { var z = p[0] === r.yr; s += '<line x1="' + x(p[0]) + '" x2="' + x(p[0]) + '" y1="' + v(p[1]) + '" y2="112" stroke="' + (z ? '#ff7a1a' : '#d9c8ae') + '" stroke-width="' + (z ? 3 : 2) + '"/><circle cx="' + x(p[0]) + '" cy="' + v(p[1]) + '" r="' + (z ? 7 : 4.5) + '" fill="' + (z ? '#ff7a1a' : '#8a7a63') + '"/>'; });
+        s += '<line x1="0" x2="350" y1="112" y2="112" stroke="#141d26" stroke-opacity=".5"/>';
+        pts.forEach(function (p) { var z = p[0] === r.yr; s += '<line x1="' + x(p[0]) + '" x2="' + x(p[0]) + '" y1="' + v(p[1]) + '" y2="112" stroke="' + (z ? '#141d26' : '#b04f0c') + '" stroke-width="' + (z ? 3 : 2) + '"/><circle cx="' + x(p[0]) + '" cy="' + v(p[1]) + '" r="' + (z ? 8 : 4.5) + '"' + (z ? ' stroke="#141d26" stroke-width="3"' : '') + ' fill="' + (z ? '#fff' : '#141d26') + '"/>'; });
         s += '<text x="0" y="131">' + y0 + '</text><text x="350" y="131" text-anchor="end">' + y1 + '</text></svg>';
         return '<a href="/' + esc(me ? me.path : '') + '"><h3>' + esc(r.race) + '</h3><div class="n">' + r.t + '</div><p><b>' + esc(nm(r.who)) + '</b>. ' + esc(r.sub) + '</p>' + s + '</a>';
       }).join('');
@@ -268,18 +312,18 @@ function duo() {
     var A = d[0], B = d[1]; if (!A || !B) return; var m = {}; B.r.forEach(function (r) { m[r[0]] = r; });
     var sh = A.r.filter(function (r) { return m[r[0]]; }).map(function (r) { var q = m[r[0]]; return { y: +r[0].slice(-4), f: fam(r[0]), a: r[1] === 'f' ? secs(r[2]) : null, b: q[1] === 'f' ? secs(q[2]) : null }; }).sort(function (p, q) { return p.y - q.y; });
     if (sh.length < 3) return; var y0 = sh[0].y, y1 = sh[sh.length - 1].y, one = sh.every(function (s) { return s.f === sh[0].f; }), rn = (RC.filter(function (r) { return fam(r.slug) === sh[0].f; })[0] || {}).name;
-    $('duo-h').textContent = 'Two runners, ' + sh.length + ' of the same start lines';
-    $('duo-t').textContent = A.name + ' and ' + B.name + ' have both started ' + (one && rn ? rn + ' ' : 'the same race ') + sh.length + ' times since ' + y0 + '. Here is every finish, side by side. Pick any two runners and see theirs.';
+    $('duo-h').innerHTML = '<i>' + esc(A.name) + '</i> v ' + esc(B.name);
+    $('duo-t').textContent = 'The same start line ' + sh.length + ' times since ' + y0 + (one && rn ? ', every one at ' + rn : '') + '. Each pair of dots is one year, and lower is faster. Pick any two runners and see theirs.';
     $('duo-go').href = '/vs/?a=' + A.path + '&b=' + B.path; $('duo-go').textContent = 'Open their head to head';
     function go() {
-      var W = $('duo-c').clientWidth, sm = W < 500, h = sm ? 300 : 380, L = 34, v = []; sh.forEach(function (s) { if (s.a) v.push(s.a); if (s.b) v.push(s.b); });
+      var W = $('duo-c').clientWidth, sm = W < 500, h = sm ? 340 : 440, L = 34, v = []; sh.forEach(function (s) { if (s.a) v.push(s.a); if (s.b) v.push(s.b); });
       var lo = Math.floor(Math.min.apply(0, v) / 14400) * 4, hi = Math.ceil(Math.max.apply(0, v) / 14400) * 4, x = function (y) { return L + 14 + (W - L - 28) * (y - y0) / (y1 - y0); }, y = function (s) { return 34 + (h - 72) * (hi - s / 3600) / (hi - lo); };
       var s = '<svg viewBox="0 0 ' + W + ' ' + h + '" role="img" aria-label="Finish times of both runners by year">';
-      for (var k = lo; k <= hi; k += 4) s += '<line x1="' + L + '" x2="' + W + '" y1="' + y(k * 3600) + '" y2="' + y(k * 3600) + '" stroke="#232e3a"/><text x="' + (L - 8) + '" y="' + (y(k * 3600) + 4) + '" text-anchor="end">' + k + 'h</text>';
-      sh.forEach(function (q) { if (q.a && q.b) s += '<line x1="' + x(q.y) + '" x2="' + x(q.y) + '" y1="' + y(q.a) + '" y2="' + y(q.b) + '" stroke="#45525f" stroke-width="' + (sm ? 3 : 5) + '"/>'; });
-      sh.forEach(function (q) { var r = sm ? 5 : 7; if (q.b) s += '<circle cx="' + x(q.y) + '" cy="' + y(q.b) + '" r="' + r + '" fill="#fff"/>'; if (q.a) s += '<circle cx="' + x(q.y) + '" cy="' + y(q.a) + '" r="' + r + '" fill="#ff7a1a"/>'; });
+      for (var k = lo; k <= hi; k += 4) s += '<line x1="' + L + '" x2="' + W + '" y1="' + y(k * 3600) + '" y2="' + y(k * 3600) + '" stroke="#d8c6ab"/><text x="' + (L - 8) + '" y="' + (y(k * 3600) + 4) + '" text-anchor="end">' + k + 'h</text>';
+      sh.forEach(function (q) { if (q.a && q.b) s += '<line x1="' + x(q.y) + '" x2="' + x(q.y) + '" y1="' + y(q.a) + '" y2="' + y(q.b) + '" stroke="#c6b08f" stroke-width="' + (sm ? 4 : 8) + '"/>'; });
+      sh.forEach(function (q) { var r = sm ? 6 : 11; if (q.b) s += '<circle cx="' + x(q.y) + '" cy="' + y(q.b) + '" r="' + r + '" fill="#141d26"/>'; if (q.a) s += '<circle cx="' + x(q.y) + '" cy="' + y(q.a) + '" r="' + r + '" fill="#ff7a1a"/>'; });
       s += '<text x="' + x(y0) + '" y="' + (h - 8) + '" text-anchor="middle">' + y0 + '</text><text x="' + x(y1) + '" y="' + (h - 8) + '" text-anchor="middle">' + y1 + '</text>';
-      s += '<circle cx="' + (L + 8) + '" cy="11" r="6" fill="#ff7a1a"/><text class="a" x="' + (L + 21) + '" y="16">' + esc(A.name) + '</text><circle cx="' + (L + 108) + '" cy="11" r="6" fill="#fff"/><text class="b" x="' + (L + 121) + '" y="16">' + esc(B.name) + '</text>';
+      s += '<circle cx="' + (L + 8) + '" cy="11" r="6" fill="#ff7a1a"/><text class="a" x="' + (L + 21) + '" y="16">' + esc(A.name) + '</text><circle cx="' + (L + 108) + '" cy="11" r="6" fill="#141d26"/><text class="b" x="' + (L + 121) + '" y="16">' + esc(B.name) + '</text>';
       $('duo-c').innerHTML = s + '</svg>';
     }
     go(); addEventListener('resize', go);
@@ -306,16 +350,23 @@ function news() {
 function calendar() {
   get('/upcoming.json').then(function (d) {
     var n = new Date(), t = n.getFullYear() + '-' + ('0' + (n.getMonth() + 1)).slice(-2) + '-' + ('0' + n.getDate()).slice(-2), a = ((d && d.races) || []).filter(function (r) { return r.date >= t; }); if (!a.length) { $('up').hidden = true; return; }
-    $('up-l').innerHTML = a.slice(0, 6).map(function (r) {
-      var p = r.date.split('-'), u = /^https?:/.test(r.url || '') ? r.url : '', dist = (r.distances || '').indexOf(r.name) < 0 ? r.distances : '', b = '<i>' + ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][p[1] - 1] + ' ' + +p[2] + '</i><span><b>' + esc(r.name) + '</b><small>' + esc([r.city, r.state].filter(Boolean).join(', ')) + (dist ? '. ' + esc(dist) : '') + '</small></span>';
-      return u ? '<a href="' + esc(u) + '" target="_blank" rel="noopener nofollow">' + b + '</a>' : '<div>' + b + '</div>';
+    var mo = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'], day = {}, keys = [];
+    a.forEach(function (r) { if (!day[r.date]) { day[r.date] = []; keys.push(r.date); } day[r.date].push(r); });
+    /* organisers type some names in capitals: long all capital words are set in title case, short ones (MAD, 50K) stay */
+    function low(t) { return String(t).replace(/\b[A-Z]{4,}\b/g, function (w) { return w[0] + w.slice(1).toLowerCase(); }); }
+    $('up-l').innerHTML = keys.slice(0, 4).map(function (k) {
+      var p = k.split('-'), l = day[k];
+      return '<div><h3>' + mo[p[1] - 1] + '<u>' + +p[2] + '</u></h3>' + l.slice(0, 3).map(function (r) {
+        var u = /^https?:/.test(r.url || '') ? r.url : '', dist = (r.distances || '').indexOf(r.name) < 0 && !/^series$/i.test(r.distances || '') ? r.distances : '', b = '<b>' + esc(low(r.name)) + '</b><small>' + esc([r.city, r.state].filter(Boolean).join(', ')) + (dist ? '. ' + esc(dist) : '') + '</small>';
+        return u ? '<a class="ev" href="' + esc(u) + '" target="_blank" rel="noopener nofollow">' + b + '</a>' : '<div class="ev">' + b + '</div>';
+      }).join('') + (l.length > 3 ? '<p>and ' + (l.length - 3) + ' more</p>' : '') + '</div>';
     }).join('');
     $('up-all').textContent = 'See all ' + a.length + ' upcoming races';
   });
 }
 function plan() {
-  var seen = {}, out = [];
-  RC.forEach(function (r) { var s = r.path.replace(/\/$/, ''); if (seen[r.name] || PACE.indexOf(s) < 0) return; seen[r.name] = 1; var c = CREW.indexOf(fam(r.slug)) >= 0; out.push('<div' + (out.length > 5 ? ' hidden' : '') + '><b>' + esc(r.name) + '</b><a href="/' + esc(s) + '/pace/" aria-label="' + esc(r.name) + ' pace chart">Pace chart</a>' + (c ? '<a href="/crew/' + esc(fam(r.slug)) + '/" aria-label="' + esc(r.name) + ' crew plan">Crew plan</a>' : '') + '</div>'); });
+  var seen = {}, out = [], ed = {}; RC.forEach(function (r) { ed[r.name] = (ed[r.name] || 0) + 1; });
+  RC.slice().sort(function (a, b) { return ed[b.name] - ed[a.name] || b.year - a.year; }).forEach(function (r) { var s = r.path.replace(/\/$/, ''); if (seen[r.name] || PACE.indexOf(s) < 0) return; seen[r.name] = 1; var c = CREW.indexOf(fam(r.slug)) >= 0; out.push('<div' + (out.length > 5 ? ' hidden' : '') + '><b>' + esc(r.name) + '</b><a href="/' + esc(s) + '/pace/" aria-label="' + esc(r.name) + ' pace chart">Pace chart</a>' + (c ? '<a href="/crew/' + esc(fam(r.slug)) + '/" aria-label="' + esc(r.name) + ' crew plan">Crew plan</a>' : '') + '</div>'); });
   $('prepg').innerHTML = out.join(''); var b = $('pl-more'); b.hidden = out.length < 7; b.textContent = 'Show all ' + out.length + ' races';
   b.onclick = function () { [].forEach.call($('prepg').children, function (e) { e.hidden = false; }); $('prepg').classList.add('all'); b.hidden = true; };
 }
@@ -342,7 +393,10 @@ get('/races.json').then(function (d) {
   var reg = ((d && d.races) || []).filter(function (r) { return r.path; }); if (!reg.length) return;
   hero(reg); races(reg); yard(reg); records(reg); duo(); plan(); live(reg);
 });
-get('/stats.json').then(function (s) { var p = s && s.platform; if (p) $('claim').textContent = num(p.races) + ' races and ' + num(p.finishes) + ' finishes, ' + p.year_from + ' to ' + p.year_to + '. Free, no account.'; });
+get('/stats.json').then(function (s) { var p = s && s.platform; if (!p) return;
+  $('score').innerHTML = [[p.races, 'races, ' + p.year_from + ' to ' + p.year_to], [p.finishes, 'finishes'], [p.finish_miles, 'miles run by finishers']].map(function (x) { return '<div><dd data-n="' + x[0] + '">' + num(x[0]) + '</dd><dt>' + esc(x[1]) + '</dt></div>'; }).join('');
+  $('score').hidden = false; counters($('score'));
+});
 faces(); news(); calendar();
 if (document.readyState === 'complete') yours(); else addEventListener('load', yours);
 }());
