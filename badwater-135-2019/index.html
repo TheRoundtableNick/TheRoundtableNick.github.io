@@ -1125,8 +1125,8 @@ table.dt td.n{text-align:right}
     <button id="play" type="button" title="Play the race back" aria-label="Play race replay">&#9654;</button>
     <span id="slab">Race Replay</span>
     <input id="srange" type="range" min="0" max="1000" value="1000" aria-label="Scrub through the race">
-    <span id="stime">LIVE</span>
-    <button id="snow" type="button" class="on" aria-label="Jump back to live">LIVE</button>
+    <span id="stime"></span>
+    <button id="snow" type="button" class="on" aria-label="Jump to the end">END</button>
   </div>
   <div id="prof"><div id="ptip"></div></div>
   <div id="tabs">
@@ -3586,7 +3586,10 @@ function renderScrub(){
   if(!rng) return;
   if(!isReplay()){
     if(document.activeElement!==rng) rng.value=1000;
-    t.textContent='LIVE'; t.style.color='var(--go)';
+    var over=isArchive();   // a finished race never says LIVE
+    t.textContent=over?'FINAL':'LIVE'; t.style.color='var(--go)';
+    nb.textContent=over?'FINISH':'LIVE';
+    nb.setAttribute('aria-label',over?'Jump to the finish':'Jump back to live');
     bar.classList.remove('rep'); nb.classList.add('on');
   } else {
     var f=(REPLAY_T-sp.a)/(sp.b-sp.a);
@@ -3595,6 +3598,8 @@ function renderScrub(){
     t.textContent=(el<0?'PRE':'T+'+fmtHMS(el));
     t.style.color='var(--hot2)';
     bar.classList.add('rep'); nb.classList.remove('on');
+    nb.textContent=isArchive()?'FINISH':'LIVE';
+    nb.setAttribute('aria-label',isArchive()?'Jump to the finish':'Jump back to live');
   }
 }
 var DRAGGING=false, LAST_DRAWER='';
@@ -4159,7 +4164,7 @@ function loadStream(){
     .then(function(d){
       var bar=document.getElementById('streambar');
       if(!bar) return;
-      var ok = d && d.live && d.video_id;
+      var ok = d && d.live && d.video_id && !isArchive();
       if(ok && d.expires_utc){
         var t=Date.parse(d.expires_utc);
         if(!isNaN(t) && Date.now()>t) ok=false;   // outlived the broadcast
@@ -4807,7 +4812,7 @@ function renderSocial(){
   var vids=items.filter(function(i){ return i.type==='video'; });
   var arts=items.filter(function(i){ return i.type!=='video'; });
   function card(i){
-    var live=/is live|live stream|livestream/i.test(i.title||'');
+    var live=!isArchive()&&/is live|live stream|livestream/i.test(i.title||'');
     var when=fmtAgo(i.published);
     return '<a class="mcard'+(i.thumb?'':' noimg')+'" href="'+esc(i.url)+'" target="_blank" rel="noopener">'
       +(i.thumb?'<div class="mthumb"><img loading="lazy" src="'+esc(i.thumb)+'" alt="">'

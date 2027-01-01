@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Upcoming ultramarathons — UltraRunTrack</title>
-<meta name="description" content="Every ultramarathon we know is coming, with the ones we can track live marked. Ultras on foot only. Free, no account.">
+<meta name="description" content="Every ultramarathon we know is coming, in date order. Ultras on foot only. Free, no account.">
 <link rel="canonical" href="https://ultraruntrack.com/upcoming/">
 <meta name="theme-color" content="#f7f2ea">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -67,6 +67,7 @@ a.urow-link:hover .ugo{color:var(--acc)}
 #uf-q{flex:1 1 260px;min-width:0;background:var(--panel);border:1px solid var(--line-2,#ddd2c2);
   border-radius:10px;padding:11px 14px;font:inherit;font-size:14.5px;color:var(--ink)}
 #uf-q:focus{outline:2px solid var(--acc-bright,#ff7a1a);outline-offset:1px}
+.uftrack[hidden]{display:none}
 .uftrack{display:inline-flex;align-items:center;gap:7px;font-size:13px;color:var(--ink-2);
   white-space:nowrap;cursor:pointer}
 #uf-clear{background:none;border:1px solid var(--line-2,#ddd2c2);border-radius:9px;
@@ -113,8 +114,8 @@ a.urow-link:hover .ugo{color:var(--acc)}
   <div class="uhead">
     <span class="factlabel">Upcoming</span>
     <h1>What is coming.</h1>
-    <p id="usub">Ultramarathons on foot, in date order. The ones we can already track live are
-    marked. Everything else is listed because it is happening, not because we cover it.</p>
+    <p id="usub">Ultramarathons on foot, in date order. Races are listed because they are happening;
+    live coverage is marked when a race gets it.</p>
   </div>
   <div class="ufilters" id="urt-filters" hidden>
     <div class="urow1">
@@ -263,6 +264,14 @@ function applyFilters(){
       ALL=items.slice();
       if(items.length){
         readHash();
+        /* The track filter and the "marked" intro only make sense once a race is flagged. */
+        var trackable=items.some(function(r){ return r.can_track; });
+        document.querySelector('.uftrack').hidden=!trackable;
+        if(trackable){
+          document.getElementById('usub').textContent='Ultramarathons on foot, in date order. '
+            +'The ones we can already track live are marked. Everything else is listed because '
+            +'it is happening, not because we cover it.';
+        } else { F.track=false; }
         document.getElementById('urt-filters').hidden=false;
         document.getElementById('uf-q').value=F.q;
         document.getElementById('uf-track').checked=F.track;

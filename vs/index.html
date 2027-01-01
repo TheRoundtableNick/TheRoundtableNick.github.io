@@ -228,7 +228,17 @@ table.vt tr:hover{background:#fdf6ec}
     else if(s==='d') txt='DNF';
     else txt='did not finish';
     return '<td class="t '+(win?'win':'lose')+'">'+esc(txt)
-      +(row[3]?' <span class="lose">#'+esc(row[3])+'</span>':'')+'</td>';
+      +(s==='f'&&row[3]?' <span class="lose">'+esc(placeText(row[3]))+'</span>':'')+'</td>';
+  }
+
+  /* "6/1" is sixth overall and first in gender. Say so instead of printing the pair. */
+  function placeText(raw){
+    var x=String(raw).split('/');
+    function o(n){ var s=['th','st','nd','rd'], v=n%100; return n+(s[(v-20)%10]||s[v]||s[0]); }
+    if(!/^\d+$/.test(x[0].trim())) return String(raw);
+    var out=o(parseInt(x[0],10))+' overall';
+    if(x[1]&&/^\d+$/.test(x[1].trim())) out+=' \u00b7 '+o(parseInt(x[1],10))+' in gender';
+    return out;
   }
 
   function render(){
@@ -315,6 +325,21 @@ table.vt tr:hover{background:#fdf6ec}
         return;
       }
       render();
+    });
+  } else if(pa||pb){
+    /* Arrived from one runner's page: put that runner in the first box and ask for the other. */
+    fetchAthlete(pa||pb).then(function(d){
+      var out=document.getElementById('vout');
+      if(!d){
+        out.innerHTML='<p class="vempty">We could not find that runner. Search for two above.</p>';
+        return;
+      }
+      A=d;
+      document.getElementById('qa').value=d.name;
+      if(!B){
+        out.innerHTML='<p class="vempty">'+esc(d.name)+' is in. Now search for the second runner.</p>';
+        document.getElementById('qb').focus();
+      } else { setUrl(); render(); }
     });
   } else {
     /* Somewhere to start. These are people with long careers in the archive, so the page

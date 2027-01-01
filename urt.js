@@ -113,7 +113,8 @@
     '.pvtab td.n{font-family:var(--mono,ui-monospace,monospace);font-size:12px;',
       'color:var(--ink-2,#4d463f);white-space:nowrap}',
     '.pvtab .pl{font-family:var(--mono,ui-monospace,monospace);font-size:12px;',
-      'color:var(--ink-3,#8a8378);white-space:nowrap}',
+      'color:var(--ink-3,#8a8378)}',
+    '.pvtab .pl span{white-space:nowrap}',
     '.pvtab .pl.first{color:var(--acc,#a83a06);font-weight:700;font-size:12.5px}',
     '.pvtab a.rep{font-family:var(--mono,ui-monospace,monospace);font-size:9.5px;',
       'letter-spacing:1px;text-transform:uppercase;color:var(--acc,#a83a06);text-decoration:none;',
@@ -209,11 +210,20 @@
         var a = tr.querySelector('a[href]');
         var td = tr.querySelectorAll('td');
         if (!a || td.length < 3) return;
+        /* The place cell holds two ranks. Read each from its own element: stripping the
+           whole cell to digits once turned "5th, 1st woman" into 51st. */
+        var status = ((td[1] || {}).textContent || '').trim();
+        var done = status === 'Finished';
+        var ovr = td[3] && (td[3].querySelector('.ovr') || td[3]);
+        var sub = td[3] && td[3].querySelector('.sub');
         mine.push({
           name: a.textContent.trim(),
           href: a.getAttribute('href'),
+          status: status,
+          done: done,
           time: ((td[2] || {}).textContent || '').trim(),
-          place: ((td[3] || {}).textContent || '').trim(),
+          rank: done && ovr ? rank(ovr.textContent) : null,
+          gender: done && sub ? sub.textContent.replace(/^[^0-9]+/, '').trim() : '',
         });
       });
     }
@@ -230,24 +240,34 @@
       var meta = RM[slug] || {};
       races.push({
         name: r.name,
-        date: meta.date || '',
+        date: meta.date || String(meta.year || (/(19|20)\d\d/.exec(r.name) || [''])[0]),
         distance: meta.distance || '',
         time: r.time,
-        rank: (r.place || '').replace(/\D/g, ''),
+        rank: r.rank,
+        gender: r.gender,
+        status: r.status,
+        done: r.done,
         _ours: r.href,
       });
     });
     races.sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); });
 
     /* ---- 3. every statistic, computed ONCE from the merged list ------------------ */
-    var ranks = races.map(function (r) { return rank(r.rank); }).filter(Boolean);
+    /* A result without a finish has no place and no finished distance. External career rows
+       carry no status of their own, so a DNF there is read from its time or rank. */
+    races.forEach(function (r) {
+      if (r.done === undefined) r.done = !/dn[fs]/i.test([r.status, r.time, r.rank].join(' '));
+    });
+    var finished = races.filter(function (r) { return r.done; });
+    function overall(r) { return r.done ? rank(r.rank) : null; }
+    var ranks = finished.map(overall).filter(Boolean);
     var wins = ranks.filter(function (r) { return r === 1; }).length;
     var podium = ranks.filter(function (r) { return r <= 3; }).length;
-    var kms = races.map(function (r) { return km(r.distance); }).filter(Boolean);
+    var kms = finished.map(function (r) { return km(r.distance); }).filter(Boolean);
     var totalKm = kms.reduce(function (a, b) { return a + b; }, 0);
     var longest = kms.length ? Math.max.apply(null, kms) : 0;
 
-    var winRows = races.filter(function (r) { return rank(r.rank) === 1; });
+    var winRows = finished.filter(function (r) { return overall(r) === 1; });
     winRows.sort(function (a, b) {
       if (!!b._ours !== !!a._ours) return b._ours ? 1 : -1;   /* one we can replay */
       var dc = String(b.date).localeCompare(String(a.date));  /* then most recent */
@@ -261,13 +281,14 @@
       lede = 'Won <em>' + esc(best.name) + '</em>' +
         (best.distance ? ' over ' + esc(dist(best.distance)) : '') +
         (best.time ? ' in ' + esc(best.time) : '') + '.';
-      if (wins > 1) lede += ' One of <em>' + wins + ' wins</em> from ' +
-        races.length + ' ultras.';
+      if (wins > 1) lede += ' One of <em>' + wins + ' overall wins</em> from ' +
+        races.length + ' starts.';
     } else if (ranks.length) {
-      lede = 'Best finish <em>' + ord(Math.min.apply(null, ranks)) + '</em> across ' +
-        races.length + ' ultras.';
+      lede = 'Best finish <em>' + ord(Math.min.apply(null, ranks)) + ' overall</em> across ' +
+        finished.length + (finished.length === 1 ? ' finish.' : ' finishes.');
     } else if (races.length) {
-      lede = '<em>' + races.length + '</em> ultras on record.';
+      lede = '<em>' + races.length + '</em> ' + (races.length === 1 ? 'start' : 'starts') +
+        ' on record' + (finished.length ? '' : ', no finish yet') + '.';
     }
 
     /* ---- 4. dark hero ------------------------------------------------------------ */
@@ -277,17 +298,28 @@
     if (p.utmb_index) meta.push('UTMB Index <b>' + esc(p.utmb_index) + '</b>');
 
     var nums = [];
-    if (races.length) nums.push(['', races.length, 'Ultras finished']);
-    if (wins) nums.push(['hot', wins, wins === 1 ? 'Win' : 'Wins']);
-    if (podium > wins) nums.push(['', podium, 'Podiums']);
-    if (totalKm) nums.push(['', num(Math.round(totalKm / 1.609344)), 'Miles raced']);
-    if (longest) nums.push(['', Math.round(longest / 1.609344) + 'mi', 'Longest']);
+    if (races.length) {
+      nums.push(['', finished.length, finished.length === 1 ? 'Finish' : 'Finishes']);
+      nums.push(['', races.length, races.length === 1 ? 'Start' : 'Starts']);
+    }
+    if (wins) nums.push(['hot', wins, wins === 1 ? 'Overall win' : 'Overall wins']);
+    if (podium > wins) nums.push(['', podium, podium === 1 ? 'Overall podium' : 'Overall podiums']);
+    if (totalKm) nums.push(['', num(Math.round(totalKm / 1.609344)), 'Miles finished']);
+    if (longest) nums.push(['', Math.round(longest / 1.609344) + 'mi', 'Longest finish']);
 
     var cred = [];
     if (p.utmb_profile) cred.push('<a href="' + esc(p.utmb_profile) +
       '" target="_blank" rel="noopener">UTMB World</a>');
     if (p.duv_profile) cred.push('<a href="' + esc(p.duv_profile) +
       '" target="_blank" rel="noopener">DUV</a>');
+
+    /* Credit only what came from there. Results in the table are the race timers' own. */
+    var external = !!(p.races && p.races.length);
+    var given = [];
+    if (p.photo) given.push('Photo');
+    if (p.utmb_index) given.push('UTMB Index');
+    if (external) given.push('career');
+    if (given.length) given[0] = given[0].charAt(0).toUpperCase() + given[0].slice(1);
 
     var hero = document.createElement('section');
     hero.className = 'pv2';
@@ -302,8 +334,8 @@
           return '<div><b class="' + n[0] + '">' + esc(n[1]) + '</b><s>' +
             esc(n[2]) + '</s></div>';
         }).join('') + '</div>' : '') +
-        (cred.length ? '<p class="cred">Photo and career via ' + cred.join(' &middot; ') +
-          '</p>' : '') +
+        (cred.length && given.length ? '<p class="cred">' + given.join(' and ') + ' via ' +
+          cred.join(' &middot; ') + '</p>' : '') +
       '</div></div>';
 
     wrap.parentNode.insertBefore(hero, wrap);
@@ -324,7 +356,7 @@
       var y1 = String((chron[chron.length - 1] || {}).date || '').slice(0, 4);
       strip = '<h2 class="pvh">Every race, by distance</h2>' +
         '<div class="pvstrip"><div class="bars">' + chron.map(function (r) {
-        var k = km(r.distance) || 0, rk = rank(r.rank);
+        var k = km(r.distance) || 0, rk = overall(r);
         var h = k ? Math.max(7, Math.round(100 * k / maxKm)) : 7;
         var cls = rk === 1 ? 'w' : (rk && rk <= 3 ? 'p' : '');
         return '<i class="' + cls + '" style="height:' + h + '%" title="' +
@@ -336,24 +368,27 @@
     }
 
     var rows = races.map(function (r) {
-      var rk = rank(r.rank);
+      var rk = overall(r);
       var ours = r._ours || (byKey[key(r.name)] || {}).href;
       return '<tr' + (rk === 1 ? ' class="win"' : '') + '>' +
         '<td class="n">' + esc(String(r.date).slice(0, 10)) + '</td>' +
         '<td>' + esc(r.name) +
           (ours ? ' <a class="rep" href="' + esc(ours) + '">Replay</a>' : '') + '</td>' +
         '<td class="n hidesm">' + esc(dist(r.distance)) + '</td>' +
-        '<td class="n">' + esc(r.time || '') + '</td>' +
+        '<td class="n">' + esc(r.done ? (r.time || '') : (r.status || 'DNF')) + '</td>' +
         '<td class="pl' + (rk === 1 ? ' first' : '') + '">' +
-          (rk ? ord(rk) : '') + '</td></tr>';
+          (rk ? '<span>' + ord(rk) + ' overall</span>' +
+                (r.gender ? ' <span>&middot; ' + esc(r.gender) + '</span>' : '')
+              : '&mdash;') + '</td></tr>';
     }).join('');
 
     var sec = document.createElement('div');
     sec.innerHTML = strip +
       '<h2 class="pvh">Career</h2>' +
-      '<p class="pvsub">' + races.length + ' ultras' +
-        (wins ? ', ' + wins + ' won' : '') +
-        (cred.length ? ' &middot; results from ' + cred.join(' and ') : '') + '.</p>' +
+      '<p class="pvsub">' + races.length + (races.length === 1 ? ' start, ' : ' starts, ') +
+        finished.length + (finished.length === 1 ? ' finish' : ' finishes') +
+        (wins ? ', ' + wins + ' won overall' : '') +
+        (external && cred.length ? ' &middot; results from ' + cred.join(' and ') : '') + '.</p>' +
       '<table class="pvtab"><thead><tr><th>Date</th><th>Race</th>' +
       '<th class="hidesm">Distance</th><th>Time</th><th>Place</th></tr></thead><tbody>' +
       rows + '</tbody></table>';
