@@ -12,43 +12,71 @@
 <link rel="stylesheet" href="/urt.css">
 <style>
 body{margin:0}
+.by{--lift:#e8783c}
 .by{max-width:1180px;margin:0 auto;padding:0 20px 90px}
-.byhead{padding:40px 0 22px;display:grid;gap:10px}
-.byhead h1{font-family:var(--display);font-size:clamp(32px,5.4vw,62px);line-height:1.02;letter-spacing:-.035em;margin:0}
+.byhead{padding:34px 0 18px;display:grid;gap:8px}
+.byhead h1{font-family:var(--display);font-size:clamp(32px,5.4vw,62px);line-height:1.02;letter-spacing:-.035em;margin:0;text-wrap:balance}
 .byhead p{font-size:16px;color:var(--ink-2);max-width:66ch;margin:0;line-height:1.5}
 .bylabel{font-family:var(--mono);font-size:11px;letter-spacing:1.4px;text-transform:uppercase;color:var(--ink-3)}
 .bylive{color:var(--go);font-weight:700}
 
-/* result: the winner carries the weight, the assist sits next to him, the rest is context */
-.byres{display:grid;grid-template-columns:1.35fr 1.1fr .8fr .8fr;border-top:2px solid var(--ink);border-bottom:1px solid var(--line-2);margin:0 0 26px}
-.byres>div{padding:16px 18px 18px;border-left:1px solid var(--line-2);min-width:0}
+/* result: the winner carries the weight, the other two share one quiet row */
+.byres{display:grid;grid-template-columns:2fr 1fr 1fr;border-top:2px solid var(--ink);border-bottom:1px solid var(--line-2);margin:0 0 20px}
+.byres>div{padding:14px 18px 16px;border-left:1px solid var(--line-2);min-width:0}
 .byres>div:first-child{border-left:0;padding-left:0}
-.byres .who{font-size:19px;font-weight:700;color:var(--ink);margin:6px 0 2px;line-height:1.2}
-.byres .num{font-family:var(--display);font-size:clamp(30px,3.6vw,46px);line-height:1;letter-spacing:-.03em;color:var(--ink);margin-top:8px}
-.byres .num small{font-family:var(--sans);font-size:14px;letter-spacing:0;font-weight:500;color:var(--ink-2);margin-left:6px}
-.byres .win .num{color:var(--acc)}
-.byres .sub{font-size:13.5px;color:var(--ink-2);margin-top:4px}
+.byres .who{font-size:18px;font-weight:700;color:var(--ink);margin:6px 0 2px;line-height:1.2}
+.byres .sub{font-size:14px;color:var(--ink-2);line-height:1.4;font-variant-numeric:tabular-nums}
+.byres .win{display:flex;align-items:center;gap:18px}
+.byres .big{font-family:var(--display);font-size:clamp(64px,7vw,92px);line-height:.88;letter-spacing:-.04em;color:var(--acc);font-variant-numeric:tabular-nums}
+.byres .win .who{margin:0 0 4px}
+.byres .unit{font:700 19px/1 var(--sans);color:var(--acc);margin-top:6px;text-align:center}
+.byres .win .mile{font-size:24px;font-weight:750;color:var(--ink);line-height:1.15;font-variant-numeric:tabular-nums}
 
 /* the instrument: dark panel, the one place the race itself is drawn */
 .byinst{background:#0d131b;border-radius:14px;padding:20px 22px 18px;color:#e9eef4;box-shadow:var(--sh-4)}
-.byread{display:grid;grid-template-columns:auto 1fr;gap:6px 28px;align-items:end;min-height:92px}
-.byread .still{font-family:var(--display);font-size:clamp(46px,7vw,84px);line-height:.9;letter-spacing:-.04em;color:#ff8a33;font-variant-numeric:tabular-nums;min-width:1.45em}
-.byread .l1{font-size:17px;font-weight:650;color:#fff}
-.byread .l2{font-size:14px;color:#aeb9c6;line-height:1.45;margin-top:3px;min-height:2.9em}
-.byread .l2 b{color:#fff;font-weight:600}
-.bychart{margin:8px 0 2px;touch-action:pan-y;cursor:ew-resize}
+.byread{min-height:0}
+.byread .l1{font-family:var(--display);font-size:22px;letter-spacing:-.02em;color:#fff;line-height:1.2}
+.byread .l2{font-size:14px;color:#dbe2ea;line-height:1.4;margin-top:3px}
+.byread .l3{font-size:14px;color:#c9d2dc;line-height:1.4;margin-top:2px;min-height:2.8em}
+.byread .l3:empty{display:none}
+.byread .l3 b{color:#fff;font-weight:600}
+.bychart{margin:6px 0 0;touch-action:pan-y;cursor:ew-resize}
 .bychart svg{display:block;width:100%;height:auto;overflow:visible}
-.bychart text{font-family:var(--mono);font-size:11px;fill:#93a0af}
+.bychart text{font-family:var(--mono);font-size:12px;fill:#bdb4a8}
+.bychart .mk circle{fill:#0d131b;stroke:#fff;stroke-width:1.5}
+.bychart .mk text{font-family:var(--sans);font-size:11px;font-weight:700;fill:#fff}
+.bychart .mk{cursor:pointer}
 .bychart text.nm{font-family:var(--sans);font-size:12.5px;font-weight:600;fill:#fff}
-.byctl{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center;margin-top:6px}
-.byctl button{background:#ff7a1a;color:#141d26;border:0;border-radius:9px;font:700 14px/1 var(--sans);padding:0 18px;height:44px;min-width:92px;cursor:pointer}
-.byctl button:hover{background:#ff8f3d}
+.byctl{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center;margin-top:8px}
+.byctl button{background:var(--lift);color:#141d26;border:0;border-radius:9px;font:700 14px/1 var(--sans);padding:0 18px;height:44px;min-width:92px;cursor:pointer}
+.byctl button:hover{background:#f08c55}
 .byctl button:focus-visible,.byctl input:focus-visible{outline:2px solid #fff;outline-offset:3px}
-.byctl input{width:100%;accent-color:#ff7a1a;height:44px;margin:0;cursor:pointer}
+.byctl input{width:100%;accent-color:var(--lift);height:44px;margin:0;cursor:pointer}
 
-.byfacts{display:grid;grid-template-columns:repeat(4,1fr);gap:0 26px;margin:20px 0 44px}
-.byfacts div{font-size:14px;color:var(--ink-2);line-height:1.45;padding:12px 0;border-top:1px solid var(--line-2)}
-.byfacts b{display:block;color:var(--ink);font-size:16px;margin-bottom:2px}
+.byfacts{display:grid;align-content:start;margin:8px 0 40px}
+.byfacts button{display:grid;grid-template-columns:24px 1fr;gap:2px 12px;align-content:center;text-align:left;min-height:56px;padding:10px 0;background:none;border:0;border-bottom:1px solid var(--line-2);font:400 15px/1.35 var(--sans);color:var(--ink-2);cursor:pointer}
+.byfacts button:hover span{color:var(--ink)}
+.byfacts button[aria-pressed=true] span{color:var(--acc)}
+.byfacts i{grid-row:1/3;align-self:start}
+.byfacts span{grid-column:2;text-wrap:balance}
+.byfacts button:focus-visible,.bymore:focus-visible{outline:2px solid var(--acc-bright);outline-offset:3px}
+.byfacts i{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--ink);color:#fff;font:700 12px/1 var(--sans);font-style:normal}
+.byfacts b{color:var(--acc);font-size:18px;white-space:nowrap;font-variant-numeric:tabular-nums}
+@media(min-width:1000px){
+  .bytop{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 270px;column-gap:28px;grid-template-rows:auto 1fr;margin:26px 0 18px;border-top:2px solid var(--ink);border-bottom:1px solid var(--line-2)}
+  .bytop .byhead{grid-column:1/3;grid-row:1;padding:16px 0 14px}
+  .bytop .byres{display:contents}
+  .bytop .byres>div{grid-row:2;border:0;border-top:1px solid var(--line-2);padding:12px 0 14px}
+  .bytop .byres>.win{grid-column:3;grid-row:1/3;display:block;border:0;border-left:1px solid var(--line-2);padding:16px 0 12px 24px}
+  .bytop .byres .big{font-size:114px;margin-left:-.05em}
+  .bytop .byres .unit{text-align:left;margin:2px 0 12px}
+  .bychart text{font-size:13px}
+  .bymain{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:28px;align-items:start;margin-bottom:40px}
+  .bymain .byfacts{margin:0;border-top:2px solid var(--ink)}
+  .bymain .byfacts button{padding:13px 0}
+  .bymore.bymore{width:auto;min-width:260px;padding:0 24px}
+}
+.byres:empty{display:none}
 
 .bybar{display:flex;gap:12px 18px;align-items:end;flex-wrap:wrap;margin:0 0 12px}
 .bybar h2{font-family:var(--display);font-weight:400;font-size:clamp(24px,2.8vw,34px);letter-spacing:-.03em;margin:0;flex:1 1 300px}
@@ -58,20 +86,25 @@ body{margin:0}
 
 .byt{width:100%;border-collapse:collapse}
 .byt th{font-family:var(--mono);font-size:11px;letter-spacing:1px;text-transform:uppercase;text-align:left;font-weight:500;color:var(--ink-3);padding:8px 10px;border-bottom:1px solid var(--ink)}
-.byt td{padding:0 10px;height:48px;border-bottom:1px solid var(--line);font-size:15px;color:var(--ink);vertical-align:middle}
+.byt td{padding:2px 10px;height:48px;border-bottom:1px solid var(--line);font-size:15px;color:var(--ink);vertical-align:middle}
 .byt .r{text-align:right;font-variant-numeric:tabular-nums}
-.byt .rk{width:46px;color:var(--ink-3);font-variant-numeric:tabular-nums;padding-left:0}
-.byt .nm button{all:unset;cursor:pointer;font-weight:650;line-height:1.25;padding:10px 0;display:inline-block}
+.byt .rk{width:46px;color:var(--ink-2);font-variant-numeric:tabular-nums;padding-left:0}
+.byt .nm button{all:unset;box-sizing:border-box;cursor:pointer;font-weight:650;line-height:1.25;min-height:44px;display:flex;align-items:center}
+.byt .nw{white-space:nowrap}
+.byt .tag{display:none}
+.byt tr[hidden]{display:none}
+.bymore{display:block;width:100%;min-height:48px;margin-top:12px;border:1px solid var(--ink);border-radius:10px;background:none;font:700 15px/1 var(--sans);color:var(--ink);cursor:pointer}
+.bymore[hidden]{display:none}
 .byt .nm button:hover{color:var(--acc);text-decoration:underline;text-underline-offset:3px}
 .byt .nm button:focus-visible{outline:2px solid var(--acc-bright);outline-offset:3px;border-radius:3px}
-.byt .nm i{font-style:normal;font-family:var(--mono);font-size:11.5px;color:var(--ink-3);margin-left:8px}
-.byt .bar{width:34%}
-.byt .trk{position:relative;height:12px;background:#efe5d7;border-radius:2px}
+.byt .nm i{font-style:normal;font-family:var(--mono);font-size:12px;color:var(--ink-2);margin-left:8px;white-space:nowrap}
+.byt .bar{width:30%}
+.byt .trk{position:relative;height:8px;background:#efe5d7;border-radius:2px}
 .byt .trk span{position:absolute;inset:0 auto 0 0;background:#cdb79c;border-radius:2px}
 .byt .yd{font-weight:750}
 .byt .mi{color:var(--ink-2)}
 .byt .en{color:var(--ink-2);font-size:14px;white-space:nowrap}
-.byt tr.winner .trk span,.byt tr.isin .trk span{background:var(--acc-bright)}
+.byt tr.winner .trk span,.byt tr.isin .trk span{background:var(--acc)}
 .byt tr.assist .trk span{background:#e0995f}
 .byt tr.winner .en b,.byt tr.assist .en b{color:var(--acc)}
 .byt tr.isin .en{color:var(--go);font-weight:650}
@@ -87,62 +120,72 @@ body{margin:0}
 
 @media(max-width:820px){
   .byres{grid-template-columns:1fr 1fr}
-  .byres>div:nth-child(3){border-left:0;padding-left:0}
-  .byres>div:nth-child(n+3){border-top:1px solid var(--line-2)}
-  .byfacts{grid-template-columns:1fr 1fr}
+  .byres .win{grid-column:1/-1;padding-left:0;border-bottom:1px solid var(--line-2)}
+  .byres>div:nth-child(2){border-left:0;padding-left:0}
   .bynote{grid-template-columns:1fr}
 }
 @media(max-width:640px){
-  .byhead{padding:26px 0 18px}
-  .byres>div{padding:13px 12px 14px}
-  .byres .who{font-size:16.5px}
-  .byres .num small{display:block;margin:5px 0 0}
-  .byinst{margin:0 -20px;border-radius:0;padding:18px 20px 14px}
-  .byread{grid-template-columns:auto 1fr;gap:4px 16px;min-height:104px;align-items:start;align-content:start}
-  .byread .l1{font-size:16px;line-height:1.3}
-  .byfacts{gap:0 18px;margin-bottom:34px}
+  .byhead{padding:16px 0 12px;gap:6px}
+  .byhead h1{font-size:28px}
+  .byhead p{font-size:13.5px}
+  .byres{margin-bottom:14px}
+  .byres>div{padding:9px 12px 10px}
+  .byres .win{padding-top:12px;padding-bottom:12px;gap:14px}
+  .byres .big{font-size:66px}
+  .byres .win .mile{font-size:21px}
+  .byres .who{font-size:15.5px;margin:3px 0 1px}
+  .byres .sub{font-size:13px}
+  .byinst{margin:0 -20px;border-radius:0;padding:14px 20px 12px}
+  .byread .l1{font-size:20px}
+  .byfacts{margin-bottom:30px}
   .bybar h2{flex-basis:100%}.bybar input[type=search]{flex:1 1 0}
   .byt thead{position:absolute;clip-path:inset(50%);height:1px;overflow:hidden}
   .byt,.byt tbody{display:block}
-  .byt tr{display:grid;grid-template-columns:40px 1fr auto;align-items:center;column-gap:12px;border-bottom:1px solid var(--line);padding:6px 0 10px}
+  .byt tr{display:grid;grid-template-columns:30px minmax(0,1fr) auto;grid-template-rows:auto auto 3px;column-gap:10px;border-bottom:1px solid var(--line);padding:0 0 1px}
   .byt td{border:0;padding:0;height:auto}
-  .byt .rk{grid-row:1/3}
-  .byt .nm{grid-column:2;grid-row:1}
-  .byt .nm button{padding:10px 0;min-height:24px;margin:-4px 0}
-  .byt .yd{grid-column:3;grid-row:1;font-size:18px}.byt .yd::after{content:" yards";font-size:12px;font-weight:500;color:var(--ink-3)}
-  .byt .en{grid-column:2/4;grid-row:3;font-size:14px;white-space:normal;margin-top:4px}
-  .byt tr:not(.winner):not(.assist):not(.isin) .en{display:none}
-  .byt .mi{grid-column:3;grid-row:2;font-size:13px}.byt .mi::after{content:" mi"}
-  .byt .bar{grid-column:2;grid-row:2;width:auto}
-  .byt .trk{height:6px}
+  .byt .rk{grid-column:1;grid-row:1/3;width:auto;align-self:start;font-size:13px;line-height:18.75px;padding-top:13px}
+  .byt .nm{grid-column:2;grid-row:1/3;min-width:0}
+  .byt .nm button{width:100%;font-size:15px;align-items:flex-start;padding:13px 0 12px;line-height:18.75px}
+  .byt .nm i{margin-left:6px;font-size:12px}
+  .byt .nm button.long{font-size:13px;letter-spacing:-.01em}
+  .byt .yd{grid-column:3;grid-row:1;align-self:end;font-size:17px;line-height:20px;padding-top:4px}
+  .byt .mi{grid-column:3;grid-row:2;align-self:start;font-size:13px;line-height:15px;color:var(--ink-2);padding-bottom:3px}.byt .mi::after{content:" mi"}
+  .byt .en{display:none}
+  .byt .tag{display:inline;font:700 12px/1 var(--sans);color:var(--acc);margin-left:6px;white-space:nowrap}
+  .byt .bar{grid-column:2/4;grid-row:3;width:auto}
+  .byt .trk{height:3px}
   .byt tr.det{display:block;padding:0 0 16px 40px}.byt tr.det td{padding:6px 0 0}
 }
 </style><link rel="stylesheet" href="/shell.css"></head><body>
 <!--sh-hd--><header class="sh-hd"><div class="sh-in"><a class="sh-logo" href="/"><svg viewBox="0 0 64 64" width="30" height="30" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#0d1117"/><rect x="1" y="1" width="62" height="62" rx="13" fill="none" stroke="#222c3a" stroke-width="1.5"/><g stroke="#3a4657" stroke-width="1.6" stroke-linecap="round"><path d="M14 47.5v4"/><path d="M27 47.5v4"/><path d="M40 47.5v4"/><path d="M53 47.5v4"/></g><path d="M8 44 L18 38 L24 26 L31 33 L38 17 L45 25 L52 14 L58 20" fill="none" stroke="#ff7a1a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="31" cy="33" r="5.4" fill="#0d1117"/><circle cx="31" cy="33" r="3.9" fill="#35d0ff"/></svg><span>ULTRA<i>RUN</i>TRACK</span></a><nav class="sh-nav urtnav" id="sh-nav" aria-label="Main"><a href="/#races" aria-current="page">Races</a><a href="/upcoming/">Upcoming</a><a href="/vs/">Head to head</a><a href="/crew/">Crew plans</a><a href="/about.html">About</a></nav><div class="sh-find" id="sh-find"><div id="urt-search"></div></div><div class="sh-tools"><button type="button" data-sh="find" aria-label="Search" aria-expanded="false" aria-controls="sh-find"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg></button><button type="button" data-sh="menu" aria-label="Menu" aria-expanded="false" aria-controls="sh-nav"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div></div></header><!--/sh-hd-->
 
 <main class="by">
+  <div class="bytop">
   <div class="byhead">
-    <span class="bylabel" id="by-kind">Backyard ultra</span>
-    <h1>Big Dog&#x27;s Backyard Ultra</h1>
+    <span class="bylabel" id="by-kind">Big Dog&#x27;s Backyard Ultra 2025</span>
+    <h1 id="by-h1">Big Dog&#x27;s Backyard Ultra</h1>
     <p id="by-sub">Phil Gore won with 114 yards, 475.0 miles. Ivo Steyaert was the assist with 113. See who was still in, hour by hour, for all 72 runners.</p>
   </div>
+  <div role="region" class="byres" id="by-res" aria-label="Result"></div>
+  </div>
   <div id="by-app" hidden>
-    <div role="region" class="byres" id="by-res" aria-label="Result"></div>
+    <div class="bymain">
     <div role="region" class="byinst" aria-label="Who was still in, yard by yard">
       <div class="byread">
-        <div class="still" id="by-still"></div>
-        <div><div class="l1" id="by-l1"></div><div class="l2" id="by-l2"></div></div>
+        <div class="l1" id="by-l1" aria-live="off"></div><div class="l2" id="by-l2"></div><div class="l3" id="by-l3"></div>
       </div>
-      <div class="bychart" id="by-chart"></div>
-      <div class="byctl"><button type="button" id="by-play">Replay</button>
+      <div class="byctl"><button type="button" id="by-play">Replay the race</button>
         <input type="range" id="by-range" min="0" step="1" aria-label="Yard"></div>
+      <div class="bychart" id="by-chart"></div>
     </div>
-    <div role="region" class="byfacts" id="by-facts" aria-label="The race in numbers"></div>
+    <div role="region" class="byfacts" id="by-facts" aria-label="Key moments"></div>
+    </div>
     <div role="region" aria-label="Board">
       <div class="bybar"><h2 id="by-bt">Final board</h2>
         <input type="search" id="by-q" placeholder="Find a runner or country" aria-label="Find a runner or country" autocomplete="off" spellcheck="false">
         <button type="button" id="by-w" aria-pressed="false">Women</button></div>
       <table class="byt"><thead><tr><th class="rk">Rank</th><th>Runner</th><th class="bar" id="by-bh">Yards run</th><th class="r">Yards</th><th class="r">Miles</th><th id="by-eh">How it ended</th></tr></thead><tbody id="by-rows"></tbody></table>
+      <button type="button" class="bymore" id="by-more" hidden></button>
       <div class="bynone" id="by-none" hidden>Nobody in this field matches that.</div>
     </div>
     <div role="region" class="bynote" id="by-note"></div>
@@ -152,11 +195,12 @@ body{margin:0}
 <script>
 (function(){
 'use strict';
-var D,R,N,F,cur,timer=null,query='',women=false,open={};
+var D,R,N,F,cur,timer=null,query='',women=false,open={},all=false,M=[],TOP=20;
 var $=function(i){return document.getElementById(i)};
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function fold(s){return s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()}
 function mi(y){return (y*D.yard_miles).toFixed(1)}
+function nat(c){return {AUS:'Australia',BEL:'Belgium',USA:'USA',JPN:'Japan',GBR:'Great Britain'}[c]||c}
 function pl(n,w){return n+' '+w+(n===1?'':'s')}
 var DY=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],MO=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 /* Race local wall clock, worked in UTC so the reader's own time zone never shifts it. Null when the source has no start time. */
@@ -173,32 +217,40 @@ function names(a){var s=a.map(function(r){return '<b>'+esc(r.name)+'</b>'});retu
 function head(){
   var w=R.filter(function(r){return r.state==='winner'})[0],a=R.filter(function(r){return r.state==='assist'})[0],
       f=R.filter(function(r){return r.sex==='F'})[0],age=(Date.now()-Date.parse(D.updated_utc))/60000;
-  $('by-kind').innerHTML='Backyard ultra, '+D.year+(live()?(age<90?' <span class="bylive">Live</span>':' feed last updated '+Math.round(age/60)+' hours ago'):', full replay');
-  var st=clock(0,true);
-  $('by-sub').textContent=(D.place?D.place+'. ':'')+'One '+D.yard_miles.toFixed(3)+' mile loop, called a yard, every hour on the hour until one runner is left.'+(st?' Started '+st+' local time.':'');
-  function box(c,l,who,num,unit,sub){return '<div class="'+c+'"><span class="bylabel">'+l+'</span>'+(who?'<div class="who">'+esc(who)+'</div>':'')+'<div class="num">'+num+'<small>'+unit+'</small></div>'+(sub?'<div class="sub">'+sub+'</div>':'')+'</div>'}
+  $('by-kind').innerHTML=esc(D.name+' '+D.year)+(live()?(age<90?' <span class="bylive">Live</span>':', feed last updated '+Math.round(age/60)+' hours ago'):'');
+  $('by-h1').textContent=w?(a&&w.yards-a.yards===1?w.name+' outlasts '+a.name+' by one yard':w.name+' wins with '+pl(w.yards,'yard')):D.name;
+  var st=/^(\d+)-(\d+)-(\d+)/.exec(D.start_local||'');
+  $('by-sub').textContent=(D.place?D.place+'. ':'')+(st?MO[st[2]-1]+' '+(+st[3])+', '+st[1]+'. ':'')+F+' starters.';
+  function box(l,r){return '<div><span class="bylabel">'+l+'</span><div class="who">'+esc(r.name)+'</div><div class="sub">'+pl(r.yards,'yard')+', '+mi(r.yards)+' mi</div></div>'}
   var h='';
-  if(w)h+=box('win','Winner',w.name,w.yards,'yards, '+mi(w.yards)+' miles');
-  if(a)h+=box('','Assist',a.name,a.yards,'yards, '+mi(a.yards)+' miles');
-  if(live())h+=box('win','Still in','',R.filter(function(r){return r.state==='in'}).length,'of '+F,'after yard '+N);
-  if(f&&f!==w&&f!==a)h+=box('','Furthest woman',f.name,f.yards,'yards');
-  h+=box('','Field','',F,'starters');
+  if(w)h+='<div class="win"><div><div class="big">'+w.yards+'</div><div class="unit">yards</div></div><div><div class="who">'+esc(w.name)+', '+esc(nat(w.country))+'</div><div class="mile">'+mi(w.yards)+' miles</div></div></div>';
+  if(live())h+='<div class="win"><div class="big">'+R.filter(function(r){return r.state==='in'}).length+'</div><div><div class="who">still in of '+F+'</div><div class="sub">after yard '+N+'</div></div></div>';
+  if(a)h+=box('Assist',a);
+  if(f&&f!==w&&f!==a)h+=box('Furthest woman',f);
   $('by-res').innerHTML=h;
 }
-function facts(){
+/* Key moments, worked from the yard counts, in race order */
+function moments(){
   var half=0,worst=0,wy=0,n;
   for(n=1;n<=N;n++){if(!half&&done(n)<=F/2)half=n;var o=done(n-1)-done(n);if(o>worst){worst=o;wy=n}}
-  var h='';
-  if(half)h+='<div><b>Yard '+half+'</b>Half the field was gone once this one was over.</div>';
-  if(worst>1)h+='<div><b>Yard '+wy+'</b>The costliest hour: '+worst+' runners went out in it.</div>';
-  if(N>=24)h+='<div><b>'+done(24)+' of '+F+'</b>reached 24 yards, which is 100 miles in a day.</div>';
+  var m=[];
+  var sur=function(r){var p=r.name.split(' ');return esc(p.length>1?p.slice(1).join(' '):p[0])},list=function(a){return a.map(sur).join(', ')};
+  if(N>=24)m.push([24,done(24)+' of '+F+' reached 100 miles in a day.']);
+  if(worst>1)m.push([wy,'Costliest hour. Out: '+(worst<=6?outIn(wy).map(function(r){return esc(r.name.split(' ').pop())}).join(', '):worst+' runners')+'.']);
+  if(half)m.push([half,'Half the field gone, '+done(half)+' left.']);
   var big=N>=100?100:N>=48?48:0;
-  if(big)h+='<div><b>'+pl(done(big),'runner')+'</b>got to '+big+' yards, '+mi(big)+' miles.</div>';
-  $('by-facts').innerHTML=h;
+  if(big)m.push([big,done(big)<=8?done(big)+' left: '+list(R.filter(function(r){return r.yards>=big}))+'.':pl(done(big),'runner')+' got to '+mi(big)+' miles.']);
+  var w=R.filter(function(r){return r.state==='winner'})[0],a=R.filter(function(r){return r.state==='assist'})[0];
+  if(w&&a&&w.yards===N)m.push([N,a.name.split(' ').pop()+' out, '+w.name.split(' ').pop()+' runs alone.']);
+  return m.sort(function(a,b){return a[0]-b[0]});
+}
+function facts(){
+  M=moments();
+  $('by-facts').innerHTML=M.map(function(m,i){return '<button type="button" data-y="'+m[0]+'" aria-pressed="false"><i>'+(i+1)+'</i><b>Yard '+m[0]+'</b><span>'+m[1]+'</span></button>'}).join('');
 }
 var G={};
 function chart(){
-  var W=Math.max(280,$('by-chart').clientWidth),sm=W<560,H=sm?230:300,L=sm?26:34,Rt=sm?14:18,T=26,B=42,n;
+  var W=Math.max(280,$('by-chart').clientWidth),sm=W<560,H=sm?220:300,L=sm?26:34,Rt=sm?14:18,T=26,B=42,n;
   G={W:W,L:L,iw:W-L-Rt};
   var x=function(n){return L+G.iw*n/N},y=function(v){return T+(H-T-B)*(1-v/F)},base=y(0);G.x=x;
   var p='M'+x(0)+' '+y(F);for(n=1;n<=N;n++)p+='H'+x(n).toFixed(1)+'V'+y(done(n)).toFixed(1);
@@ -206,11 +258,15 @@ function chart(){
   s+='<defs><clipPath id="by-cp"><rect id="by-cr" x="0" y="0" width="0" height="'+H+'"/></clipPath></defs>';
   [0,.5,1].forEach(function(q){var v=Math.round(F*q);s+='<line x1="'+L+'" x2="'+(W-Rt)+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="#25303d"/><text x="'+(L-7)+'" y="'+(y(v)+4)+'" text-anchor="end">'+v+'</text>'});
   for(n=24;n<=N;n+=24)s+='<line x1="'+x(n)+'" x2="'+x(n)+'" y1="'+T+'" y2="'+(base+5)+'" stroke="#25303d"/><text x="'+x(n)+'" y="'+(base+19)+'" text-anchor="middle">'+(sm&&n>24?n:'yard '+n)+'</text><text x="'+x(n)+'" y="'+(base+34)+'" text-anchor="middle">'+Math.round(n*D.yard_miles)+' mi</text>';
-  s+='<path d="'+area+'" fill="#ff7a1a" opacity=".1"/><path d="'+p+'" fill="none" stroke="#6b4a33" stroke-width="2"/>';
-  s+='<g clip-path="url(#by-cp)"><path d="'+area+'" fill="#ff7a1a" opacity=".26"/><path d="'+p+'" fill="none" stroke="#ff7a1a" stroke-width="2.5"/></g>';
+  s+='<path d="'+area+'" fill="#e8783c" opacity=".08"/><path d="'+p+'" fill="none" stroke="#6b4a33" stroke-width="2"/>';
+  s+='<g clip-path="url(#by-cp)"><path d="'+area+'" fill="#e8783c" opacity=".2"/><path d="'+p+'" fill="none" stroke="#e8783c" stroke-width="2.5"/></g>';
   var w=R.filter(function(r){return r.state==='winner'})[0];
-  if(w)s+='<text class="nm" x="'+(W-Rt-12)+'" y="'+(y(done(Math.max(0,Math.floor(N*(1-(sm?74:150)/G.iw)))))-12)+'" text-anchor="end">'+esc(w.name)+(sm?'':', yard '+w.yards)+'</text>';
-  s+='<line id="by-cl" y1="'+(T-8)+'" y2="'+base+'" stroke="#fff" stroke-width="1.5"/><circle id="by-cd" r="5" fill="#fff"/></svg>';
+  if(w)s+='<text class="nm" x="'+(x(N)-8)+'" y="'+(base-52)+'" text-anchor="end">1 left: '+esc(w.name)+'</text>';
+  s+='<text x="0" y="'+(T-12)+'">runners left</text>';
+  s+='<line id="by-cl" y1="'+(T-8)+'" y2="'+base+'" stroke="#fff" stroke-width="1.5"/><circle id="by-cd" r="5" fill="#fff" pointer-events="none"/></svg>';
+  s=s.slice(0,-6);
+  M.forEach(function(m,i){s+='<g class="mk" data-y="'+m[0]+'" transform="translate('+x(m[0]).toFixed(1)+' '+Math.min(y(done(m[0])),base-11).toFixed(1)+')"><circle r="22" style="fill:transparent;stroke:none"/><circle r="10"/><text y="4" text-anchor="middle" style="font-family:var(--sans);font-size:12px;font-weight:700;fill:#fff">'+(i+1)+'</text></g>'});
+  s+='</svg>';
   $('by-chart').innerHTML=s;G.y=y;
 }
 function set(n,rows){
@@ -219,9 +275,12 @@ function set(n,rows){
   $('by-range').value=cur;$('by-range').setAttribute('aria-valuetext','Yard '+cur+', '+k+' still in');
   $('by-cr').setAttribute('width',G.x(cur));$('by-cl').setAttribute('x1',G.x(cur));$('by-cl').setAttribute('x2',G.x(cur));
   $('by-cd').setAttribute('cx',G.x(cur));$('by-cd').setAttribute('cy',G.y(k));
-  $('by-still').textContent=k;
-  $('by-l1').textContent=!cur?'on the start line'+(c?', '+c:''):(k===1?'runner':'runners')+' completed yard '+cur+(c?', which began '+c:'');
-  $('by-l2').innerHTML=!cur?'Press Replay, or drag across the chart.':(o.length?'Out in this yard: '+names(o)+'.':'Nobody went out in this yard.')+(end&&k===1?' The race is over.':'');
+  var ks=k+(k===1?' runner':' runners');
+  var w=R.filter(function(r){return r.state==='winner'})[0],fin=end&&k===1&&w&&o.length===1,last=function(r){return esc(r.name.split(' ').pop())};
+  $('by-l1').innerHTML=!cur?'Start line: '+ks:fin?last(o[0])+' out, '+last(w)+' runs alone':'Yard '+cur+': '+ks+' left';
+  $('by-l2').textContent=(fin?'Yard '+cur+'. '+(clock(cur-1,true)||''):(c||''))+(c?' Central time':'')+(cur&&c&&!fin?', hour '+cur:'');
+  $('by-l3').innerHTML=!cur?'Press Replay, or drag across the chart.':fin?'':o.length?'Out in this yard: '+names(o)+'.':'Nobody went out in this yard.';
+  [].forEach.call($('by-facts').children,function(b){b.setAttribute('aria-pressed',+b.dataset.y===cur)});
   if(rows!==false)board();
 }
 function lapchart(r){
@@ -247,26 +306,32 @@ function board(){
     if(women&&r.sex!=='F')return;
     if(q&&fold(r.name+' '+(r.native||'')+' '+r.country).indexOf(q)<0)return;
     shown++;
+    var cut=!all&&!q&&!women&&shown>TOP,parts=r.name.split(' '),last=parts.pop(),lead=parts.length?esc(parts.join(' '))+' ':'';
     var y=Math.min(r.yards,cur),inn=fin?r.state==='in':r.yards>=cur,better=0,ties=0,c='',e;
     R.forEach(function(z){if(z.yards>r.yards)better++;if(z.yards===r.yards)ties++});
     if(inn){c='isin';e='Still in'}
     else if(r.state==='winner'){c='winner';e='<b>Winner</b>, last one standing'}
     else if(r.state==='assist'){c='assist';e='<b>Assist</b>, out in yard '+(r.yards+1)}
     else e='Out in yard '+(r.yards+1);
-    h+='<tr class="'+c+'" id="'+esc(r.id)+'"><td class="rk">'+(inn?'':(ties>1?'T':'')+(better+1))+'</td><td class="nm"><button type="button" data-r="'+esc(r.id)+'" aria-expanded="'+!!open[r.id]+'">'+esc(r.name)+'</button><i>'+esc(r.country)+'</i></td>'
+    if(!inn&&fin&&r.state==='out'&&r===R.filter(function(z){return z.sex==='F'})[0])e='<b>Furthest woman</b>, out in yard '+(r.yards+1);
+    var fw=!inn&&fin&&r.state==='out'&&r===R.filter(function(z){return z.sex==='F'})[0];
+    var tag=r.state==='winner'&&!inn?'Winner':r.state==='assist'&&!inn?'Assist':fw?'Furthest woman':'';
+    h+='<tr class="'+c+'" id="'+esc(r.id)+'"'+(cut?' hidden':'')+'><td class="rk">'+(inn?'':(ties>1?'T':'')+(better+1))+'</td><td class="nm"><button type="button" data-r="'+esc(r.id)+'"'+(r.name.length>26?' class="long"':'')+' aria-expanded="'+!!open[r.id]+'"><span>'+lead+'<span class="nw">'+esc(last)+'<i>'+esc(r.country)+'</i>'+(tag?'<em class="tag">'+tag+'</em>':'')+'</span></span></button></td>'
       +'<td class="bar"><div class="trk"><span style="width:'+(100*y/N).toFixed(2)+'%"></span></div></td>'
       +'<td class="r yd">'+y+'</td><td class="r mi">'+mi(y)+'</td><td class="en">'+e+'</td></tr>';
-    if(open[r.id])h+='<tr class="det"><td colspan="6">'+detail(r)+'</td></tr>';
+    if(open[r.id]&&!cut)h+='<tr class="det"><td colspan="6">'+detail(r)+'</td></tr>';
   });
   $('by-rows').innerHTML=h;$('by-none').hidden=shown>0;
+  var mo=$('by-more');mo.hidden=!!q||women||F<=TOP;mo.textContent=all?'Show top '+TOP:'Show all '+F;mo.setAttribute('aria-expanded',all);
 }
 function note(){
   var laps=R.some(function(r){return r.laps&&r.laps.length}),a=function(s){return s.url?'<a href="'+esc(s.url)+'" rel="noopener">'+esc(s.name)+'</a>':esc(s.name)};
-  $('by-note').innerHTML='<div><h2>How a backyard works</h2><p>Everyone starts a yard together when the hour strikes. Finish it inside the hour and the rest of the hour is yours to eat, sleep or sit. Miss the hour, or fail to start the next one, and you are out.</p><p>The last runner has to complete one more yard than anyone else to win. The second to last is called the assist, because nobody can go further than the company they have. Everyone but the winner is officially a DNF, so this board ranks by yards instead.</p></div>'
+  $('by-note').innerHTML='<div><h2>How a backyard works</h2><p>Everyone starts a 4.167 mile yard together on the hour. Miss the hour, or skip the next start, and you are out.</p><p>The winner has to finish one yard alone. Second place is the assist. Everyone else is officially a DNF, so this board ranks by yards.</p></div>'
     +'<div><h2>Where this comes from</h2><p>Yard counts for all '+F+' runners: '+a(D.source)+'.'+(D.checks&&D.checks.length?' Checked against '+D.checks.map(a).join(' and ')+'.':'')+'</p>'
-    +'<p>Miles are yards times '+D.yard_miles.toFixed(3)+'. '+(clock(0)?'Clock times are the published start plus one hour per yard. ':'')+'Out in yard 50 means the runner did not complete it. The source does not say who ran out of time and who chose to stop.'+(laps?'':' It also carries no lap times, so none are shown.')+'</p></div>';
+    +'<p>Miles are yards times '+D.yard_miles.toFixed(4)+' (100 miles every 24 yards). '+(clock(0)?'Clock times are the published start plus one hour per yard. ':'')+'Out in yard 50 means the runner did not complete it. The source does not say who ran out of time and who chose to stop.'+(laps?'':' It has no lap times.')+'</p></div>';
+  var src=$('by-src');if(src)src.textContent='Yard counts from '+D.source.name+'.';
 }
-function stop(){clearInterval(timer);timer=null;$('by-play').textContent='Replay'}
+function stop(){clearInterval(timer);timer=null;$('by-play').textContent='Replay the race'}
 function load(d,first){
   D=d;R=d.runners.slice().sort(function(a,b){return b.yards-a.yards});N=Math.max(1,d.current_yard);F=R.length;
   var at=first||cur===+$('by-range').max?N:cur;
@@ -280,9 +345,12 @@ function wire(){
     timer=setInterval(function(){set(cur+1);if(cur>=N)stop()},Math.max(70,Math.min(400,12000/N)));
   });
   var c=$('by-chart'),drag=false,go=function(e){var b=c.getBoundingClientRect();stop();set(Math.round((e.clientX-b.left-G.L)/G.iw*N))};
-  c.addEventListener('pointerdown',function(e){drag=true;c.setPointerCapture(e.pointerId);go(e)});
+  c.addEventListener('pointerdown',function(e){var g=e.target.closest('.mk');if(g)return jump(+g.dataset.y);drag=true;c.setPointerCapture(e.pointerId);go(e)});
   c.addEventListener('pointermove',function(e){if(drag)go(e)});
   ['pointerup','pointercancel'].forEach(function(k){c.addEventListener(k,function(){drag=false})});
+  var jump=function(y){stop();set(y);var i=document.querySelector('.byinst'),b=i.getBoundingClientRect();if(b.top<0||b.bottom>innerHeight)i.scrollIntoView({block:b.height>innerHeight?'start':'nearest'})};
+  $('by-facts').addEventListener('click',function(e){var b=e.target.closest('button[data-y]');if(b)jump(+b.dataset.y)});
+  $('by-more').addEventListener('click',function(){all=!all;board();if(!all)this.scrollIntoView({block:'center'})});
   $('by-q').addEventListener('input',function(){query=this.value;board()});
   $('by-w').addEventListener('click',function(){women=!women;this.setAttribute('aria-pressed',women);board()});
   $('by-rows').addEventListener('click',function(e){var b=e.target.closest('button[data-r]');if(!b)return;var i=b.dataset.r;open[i]=!open[i];board();var z=document.querySelector('button[data-r="'+i+'"]');if(z)z.focus({preventScroll:true})});
@@ -290,7 +358,7 @@ function wire(){
 }
 function get(){return fetch('yards.json',{cache:'no-cache'}).then(function(r){if(!r.ok)throw r.status;return r.json()})}
 get().then(function(d){
-  var id=decodeURIComponent(location.hash.slice(1));if(id)open[id]=true;
+  var id=decodeURIComponent(location.hash.slice(1));if(id){open[id]=true;all=true}
   load(d,true);wire();
   if(id&&$(id))$(id).scrollIntoView({block:'center'});
   if(live())setInterval(function(){get().then(function(d){load(d)}).catch(function(){head()})},60000);
@@ -299,6 +367,6 @@ get().then(function(d){
 </script>
 <script src="/s/search.js" defer></script>
 <script src="/urt.js" defer></script>
-<!--sh-ft--><footer class="sh-ft"><div class="sh-wrap"><div><a class="sh-logo" href="/"><svg viewBox="0 0 64 64" width="30" height="30" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#0d1117"/><rect x="1" y="1" width="62" height="62" rx="13" fill="none" stroke="#222c3a" stroke-width="1.5"/><g stroke="#3a4657" stroke-width="1.6" stroke-linecap="round"><path d="M14 47.5v4"/><path d="M27 47.5v4"/><path d="M40 47.5v4"/><path d="M53 47.5v4"/></g><path d="M8 44 L18 38 L24 26 L31 33 L38 17 L45 25 L52 14 L58 20" fill="none" stroke="#ff7a1a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="31" cy="33" r="5.4" fill="#0d1117"/><circle cx="31" cy="33" r="3.9" fill="#35d0ff"/></svg><span>ULTRA<i>RUN</i>TRACK</span></a><p>Race replays and results for ultramarathons. An independent fan project, not affiliated with any race organiser.</p><p><a href="https://www.instagram.com/ultraruntrack/" target="_blank" rel="me noopener">UltraRunTrack on Instagram</a></p></div><div><b>Watch</b><a href="/#races">Race replays</a><a href="/upcoming/">Upcoming races</a><a href="/vs/">Head to head</a></div><div><b>Run or crew</b><a href="/#plan">Pace charts</a><a href="/crew/">Crew plans</a><a href="/race-directors.html">For race directors</a><a href="/sponsors.html">Sponsors</a></div><div><b>The site</b><a href="/about.html">About</a><a href="/contact.html">Contact</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a></div><div class="sh-base"><p>Timing data belongs to the races and their timing partners. Positions between checkpoints are estimates, not GPS.</p></div></div></footer><!--/sh-ft-->
+<!--sh-ft--><footer class="sh-ft"><div class="sh-wrap"><div><a class="sh-logo" href="/"><svg viewBox="0 0 64 64" width="30" height="30" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#0d1117"/><rect x="1" y="1" width="62" height="62" rx="13" fill="none" stroke="#222c3a" stroke-width="1.5"/><g stroke="#3a4657" stroke-width="1.6" stroke-linecap="round"><path d="M14 47.5v4"/><path d="M27 47.5v4"/><path d="M40 47.5v4"/><path d="M53 47.5v4"/></g><path d="M8 44 L18 38 L24 26 L31 33 L38 17 L45 25 L52 14 L58 20" fill="none" stroke="#ff7a1a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="31" cy="33" r="5.4" fill="#0d1117"/><circle cx="31" cy="33" r="3.9" fill="#35d0ff"/></svg><span>ULTRA<i>RUN</i>TRACK</span></a><p>Race replays and results for ultramarathons. An independent fan project, not affiliated with any race organiser.</p><p><a href="https://www.instagram.com/ultraruntrack/" target="_blank" rel="me noopener">UltraRunTrack on Instagram</a></p></div><div><b>Watch</b><a href="/#races">Race replays</a><a href="/upcoming/">Upcoming races</a><a href="/vs/">Head to head</a></div><div><b>Run or crew</b><a href="/#plan">Pace charts</a><a href="/crew/">Crew plans</a><a href="/race-directors.html">For race directors</a><a href="/sponsors.html">Sponsors</a></div><div><b>The site</b><a href="/about.html">About</a><a href="/contact.html">Contact</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a></div><div class="sh-base"><p id="by-src">Timing data belongs to the races and their timing partners. Yard counts come from the sources named on this page.</p></div></div></footer><!--/sh-ft-->
 <script src="/shell.js" defer></script>
 </body></html>
