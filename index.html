@@ -438,7 +438,7 @@ footer a:hover{color:var(--cool)}
   </div>
   <span class="free">FREE · NO ACCOUNT</span>
 </div></header>
-<div class="urtnavbar"><div style="max-width:1180px;margin:0 auto;padding:0 20px 10px"><nav class="urtnav"><a href="/" aria-current="page">Races</a><a href="/upcoming/">Upcoming</a><a href="/vs/">Head to head</a><a href="/sponsors.html">Sponsors</a><a href="/about.html">About</a><a href="/contact.html">Contact</a></nav></div></div>
+<div class="urtnavbar"><div style="max-width:1180px;margin:0 auto;padding:0 20px 10px"><nav class="urtnav"><a href="/" aria-current="page">Races</a><a href="/sponsors.html">Sponsors</a><a href="/about.html">About</a><a href="/contact.html">Contact</a></nav></div></div>
 
 <div class="wrap">
   <section class="urt-hero" id="hero">
@@ -468,7 +468,7 @@ footer a:hover{color:var(--cool)}
   </div>
 </section>
 
-  <section class="cheer-section">
+  <section class="cheer-section" hidden style="display:none" data-off="cheer feed offline">
     <div class="cheer-header">
       <div class="cheer-title" id="cheer-title">
         <span></span>
@@ -526,8 +526,8 @@ footer a:hover{color:var(--cool)}
        else.</p>
   </div>
 
-  <div class="sec" id="urt-vs-cta">Kirk Apt and Mark Heaphy have started 18 of the same races since 1994</div>
-<p style="font-size:15.5px;color:var(--ink-2);max-width:62ch;margin:0 0 14px">Nobody has ever been able to look at that. Put any two runners side by side across every race they have both started. <a href="/vs/">Compare two runners</a>.</p>
+  <div class="sec" id="urt-vs-cta" hidden style="display:none">Kirk Apt and Mark Heaphy have started 18 of the same races since 1994</div>
+<p hidden style="display:none">Nobody has ever been able to look at that. Put any two runners side by side across every race they have both started. <a href="/vs/">Compare two runners</a>.</p>
 <div class="sec">The real splits behind a target finish time</div>
   <section class="prep">
     <h3>Pace charts from runners who actually finished</h3>
@@ -875,6 +875,8 @@ fetch('races.json?t='+Date.now()).then(function(r){return r.json();}).then(funct
     var seen={}, out=[];
     (live.concat(rep)).forEach(function(r){
       if(seen[r.name]) return; seen[r.name]=1;
+      /* Only races whose pace page is published get a card; the rest were dead links. */
+      if(!({'badwater-135':1})[String(r.path||'').replace(/\/$/,'')]) return;
       /* That race's median pace per segment, from build_pace_art.py. Decorative
          in the accessibility sense: the real chart is one click away. */
       var pslug=String(r.path||'').replace(/\/$/,'');

@@ -1,16 +1,6 @@
 {
  "races": [
   {
-   "slug": "moab-240-2026",
-   "name": "Moab 240",
-   "year": 2026,
-   "status": "live",
-   "distance": "240 miles",
-   "location": "Moab, Utah",
-   "blurb": "GPS-tracked. 240 miles through the Utah desert and the La Sal mountains; the gun is Friday 9 October, 6:00 AM MDT. Every runner, every checkpoint, live.",
-   "path": "moab-240-2026/"
-  },
-  {
    "slug": "badwater-135",
    "name": "Badwater 135",
    "year": 2026,
