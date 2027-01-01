@@ -82,13 +82,9 @@ padding:13px 16px;margin:18px 0;font-size:13.5px;color:var(--dim)}
 }
 </style>
   <link rel="stylesheet" href="/urt.css">
-<style id="urt-static-forms-off">/* forms posted to the old server; off until a backend exists */ form{display:none!important} .signup{display:none!important}</style></head>
+<style id="urt-static-forms-off">/* forms posted to the old server; off until a backend exists */ form{display:none!important} .signup{display:none!important}</style><link rel="stylesheet" href="/shell.css"></head>
 <body>
-<header><div class="wrap hb">
-  <a class="logo" href="/">ULTRA<i>RUN</i>TRACK</a>
-  
-</div></header>
-<div class="urtnavbar"><div style="max-width:1180px;margin:0 auto;padding:0 20px 10px"><nav class="urtnav"><a href="/">Races</a><a href="/upcoming/">Upcoming</a><a href="/vs/">Head to head</a><a href="/sponsors.html" aria-current="page">Sponsors</a><a href="/about.html">About</a><a href="/contact.html">Contact</a></nav></div></div>
+<!--sh-hd--><header class="sh-hd"><div class="sh-in"><a class="sh-logo" href="/"><svg viewBox="0 0 64 64" width="30" height="30" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#0d1117"/><rect x="1" y="1" width="62" height="62" rx="13" fill="none" stroke="#222c3a" stroke-width="1.5"/><g stroke="#3a4657" stroke-width="1.6" stroke-linecap="round"><path d="M14 47.5v4"/><path d="M27 47.5v4"/><path d="M40 47.5v4"/><path d="M53 47.5v4"/></g><path d="M8 44 L18 38 L24 26 L31 33 L38 17 L45 25 L52 14 L58 20" fill="none" stroke="#ff7a1a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="31" cy="33" r="5.4" fill="#0d1117"/><circle cx="31" cy="33" r="3.9" fill="#35d0ff"/></svg><span>ULTRA<i>RUN</i>TRACK</span></a><nav class="sh-nav urtnav" id="sh-nav" aria-label="Main"><a href="/#races">Races</a><a href="/upcoming/">Upcoming</a><a href="/vs/">Head to head</a><a href="/crew/">Crew plans</a><a href="/about.html">About</a></nav><div class="sh-find" id="sh-find"><div id="urt-search"></div></div><div class="sh-tools"><button type="button" data-sh="find" aria-label="Search" aria-expanded="false" aria-controls="sh-find"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg></button><button type="button" data-sh="menu" aria-label="Menu" aria-expanded="false" aria-controls="sh-nav"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div></div></header><!--/sh-hd-->
 
 <div class="wrap">
   <h1>Sponsor the sport's <span>most patient</span> audience.</h1>
@@ -277,13 +273,7 @@ field still moving underneath. Nothing is saved and nobody else sees it.</p>
   </form><p class="urt-mail" style="font-size:16px;margin:14px 0">Email us at <a href="mailto:hello@ultraruntrack.com">hello@ultraruntrack.com</a>.</p>
 </div>
 
-<footer><div class="wrap">
-  UltraRunTrack is an independent project and is not affiliated with any race organiser.<br>
-  Timing data belongs to the races and their timing partners.<br>
-  <a href="/">Races</a> &middot; <a href="/about">About</a> &middot;
-  <a href="/privacy">Privacy</a> &middot; <a href="/terms">Terms</a> &middot;
-  <a href="/sponsors">Sponsorship</a>
-</div></footer>
+
 
 <script>
 function n(x){ return x==null?'—':x.toLocaleString(); }
@@ -408,5 +398,7 @@ fetch('/audience_peaks.json?t='+Date.now(),{cache:'no-store'})
     }
   }).catch(function(){});
 </script>
+<!--sh-ft--><footer class="sh-ft"><div class="sh-wrap"><div><a class="sh-logo" href="/"><svg viewBox="0 0 64 64" width="30" height="30" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#0d1117"/><rect x="1" y="1" width="62" height="62" rx="13" fill="none" stroke="#222c3a" stroke-width="1.5"/><g stroke="#3a4657" stroke-width="1.6" stroke-linecap="round"><path d="M14 47.5v4"/><path d="M27 47.5v4"/><path d="M40 47.5v4"/><path d="M53 47.5v4"/></g><path d="M8 44 L18 38 L24 26 L31 33 L38 17 L45 25 L52 14 L58 20" fill="none" stroke="#ff7a1a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="31" cy="33" r="5.4" fill="#0d1117"/><circle cx="31" cy="33" r="3.9" fill="#35d0ff"/></svg><span>ULTRA<i>RUN</i>TRACK</span></a><p>Race replays and results for ultramarathons. An independent fan project, not affiliated with any race organiser.</p><p><a href="https://www.instagram.com/ultraruntrack/" target="_blank" rel="me noopener">UltraRunTrack on Instagram</a></p></div><div><b>Watch</b><a href="/#races">Race replays</a><a href="/upcoming/">Upcoming races</a><a href="/vs/">Head to head</a></div><div><b>Run or crew</b><a href="/#plan">Pace charts</a><a href="/crew/">Crew plans</a><a href="/race-directors.html">For race directors</a><a href="/sponsors.html">Sponsors</a></div><div><b>The site</b><a href="/about.html">About</a><a href="/contact.html">Contact</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a></div><div class="sh-base"><p>Timing data belongs to the races and their timing partners. Positions between checkpoints are estimates, not GPS.</p></div></div></footer><!--/sh-ft-->
+<script src="/s/search.js" defer></script><script src="/shell.js" defer></script>
 </body>
 </html>
