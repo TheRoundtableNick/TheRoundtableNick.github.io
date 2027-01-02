@@ -94,7 +94,7 @@ function hero(reg) {
     /* when the headline sells a moment, the picture opens on that moment */
     if (ch) H.T = ch.t + 300;
     how();
-    band(); size(); play(H.on); draw(0); tower();
+    size(); play(H.on); draw(0); tower();
     addEventListener('resize', function () { size(); draw(0); });
     $('hr-play').onclick = function () { play(!H.on); };
     $('hr-r').oninput = function () { H.T = this.value * 60; draw(0); tower(); };
@@ -112,16 +112,12 @@ function sky(h) {
   return [1, 2, 3].map(function (k) { var p = rgb(a[k]), q = rgb(b[k]); return 'rgb(' + p.map(function (v, j) { return Math.round(v + (q[j] - v) * f); }).join(',') + ')'; });
 }
 function hour(T) { var d = new Date(+H.local + T * 1000); return d.getUTCHours() + d.getUTCMinutes() / 60; }
-function band() {
-  var s = []; for (var i = 0; i <= 48; i++) s.push(sky(hour(H.span * i / 48))[2] + ' ' + (i / 48 * 100).toFixed(1) + '%');
-  $('hr-r').style.setProperty('--tr', 'linear-gradient(90deg,' + s.join(',') + ')');
-}
 function size() {
   var cv = $('hr-cv'), b = cv.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1);
   H.w = b.width; H.h = b.height; cv.width = H.w * d; cv.height = H.h * d; H.g = cv.getContext('2d'); H.g.setTransform(d, 0, 0, d, 0, 0);
   var s = $('hr-stage').getBoundingClientRect(), sm = H.w < 700;
   H.sm = sm; H.x0 = s.left + (sm ? 22 : 20); H.x1 = sm ? H.w - 40 : s.right - 2; H.xr = sm ? H.w - 14 : Math.min(H.w - 24, s.right + 46);
-  H.yb = s.bottom - b.top - (sm ? 40 : 46); H.rel = sm ? 205 : Math.min(318, H.h * .43);
+  H.yb = s.bottom - b.top - (sm ? 50 : 46); H.rel = sm ? Math.min(205, s.height - 66) : Math.min(318, H.h * .43);
 }
 function X(m) { return H.x0 + (H.x1 - H.x0) * m / H.mi; }
 function Y(e) { return H.yb - H.rel * (e - H.lo) / (H.hi - H.lo); }
@@ -150,20 +146,30 @@ function draw(dt) {
   g.restore();
   g.fillStyle = 'rgba(11,16,23,.55)'; g.fillRect(H.x1, Y(H.hi), W - H.x1, H.h);
   ridge(g, function () { return 0; }); G = g.createLinearGradient(H.x1, 0, W, 0); G.addColorStop(0, '#ff7a1a'); G.addColorStop(1, 'rgba(255,122,26,.25)'); g.strokeStyle = G; g.lineWidth = sm ? 2 : 2.5; g.lineJoin = 'round'; g.stroke();
-  /* checkpoints */
-  var show = sm ? { FC: 1, TP: 1, DW: 1, FIN: 1 } : { FC: 1, SPW: 1, TP: 1, PS: 1, DW: 1, KLR: 1, LP: 1, FIN: 1 };
-  g.textBaseline = 'alphabetic';
-  H.st.forEach(function (s) {
-    var end = s.mile >= H.mi - .1; if (!show[s.code] && !end) return;
+  /* checkpoints: the start and the finish always stay, and any other label is left out
+     when it cannot keep clear air on both sides (24px on a wide screen, 12px on a phone) */
+  var show = sm ? ['FC', 'TP'] : ['TP', 'DW', 'FC', 'PS', 'SPW', 'KLR', 'LP'], gap = sm ? 12 : 24, taken = [];
+  var nameFont = '650 ' + (sm ? 13 : 14) + 'px Archivo,sans-serif', mileFont = '400 13px Archivo,sans-serif';
+  function label(name, sub, x, align) {
+    g.font = nameFont; var w = g.measureText(name).width; g.font = mileFont; w = Math.max(w, g.measureText(sub).width);
+    var l = align === 'left' ? x : align === 'right' ? x - w : x - w / 2;
+    if (taken.some(function (t) { return l < t[1] + gap && l + w > t[0] - gap; })) return false;
+    taken.push([l, l + w]);
+    g.textAlign = align; g.fillStyle = '#fff'; g.font = nameFont; g.fillText(name, x, H.yb + 26);
+    g.fillStyle = '#aeb9c6'; g.font = mileFont; g.fillText(sub, x, H.yb + 43);
+    return true;
+  }
+  function post(s) {
     var x = X(s.mile), y = Y(elev(s.mile));
     g.strokeStyle = 'rgba(255,255,255,.28)'; g.lineWidth = 1; g.beginPath(); g.moveTo(x, y + 5); g.lineTo(x, H.yb + 10); g.stroke();
-    g.textAlign = end ? 'right' : 'center'; var tx = end ? H.xr : x;
-    g.fillStyle = '#fff'; g.font = '650 ' + (sm ? 13 : 14) + 'px Archivo,sans-serif'; g.fillText(s.name, tx, H.yb + 26);
-    if (!sm) { g.fillStyle = '#aeb9c6'; g.font = '400 13px Archivo,sans-serif'; g.fillText('mile ' + Math.round(s.mile), tx, H.yb + 43); }
+  }
+  if (H.low && !sm) label(H.st[0].name, H.low + ' ft below sea level', H.x0 - 20, 'left');
+  H.st.forEach(function (s) { if (s.mile >= H.mi - .1 && label(s.name, 'mile ' + Math.round(s.mile), H.xr, 'right')) post(s); });
+  show.forEach(function (code) {
+    H.st.forEach(function (s) { if (s.code === code && s.mile < H.mi - .1 && label(s.name, 'mile ' + Math.round(s.mile), X(s.mile), 'center')) post(s); });
   });
   g.fillStyle = '#fff'; g.font = '650 ' + (sm ? 12 : 14) + 'px Archivo,sans-serif';
   if (H.top && !H.hot) { g.textAlign = 'right'; g.fillText(H.top + ' ft', H.xr, Y(H.hi) - 12); }
-  if (H.low && !sm) { g.textAlign = 'left'; g.fillText(H.st[0].name, H.x0 - 20, H.yb + 26); g.fillStyle = '#aeb9c6'; g.font = '400 13px Archivo,sans-serif'; g.fillText(H.low + ' ft below sea level', H.x0 - 20, H.yb + 43); }
   /* runners */
   var on = [], done = 0, out = 0, stop = {};
   H.run.forEach(function (r) {
@@ -203,12 +209,20 @@ function draw(dt) {
     }
   }
   H.c = [on.length, done, out];
-  /* With staggered waves this clock runs from the first start, so it is not any one
-     runner's elapsed time; calling it that put 20:53 beside a 20:53 winner who was still out. */
-  $('hr-t').innerHTML = hm(T) + '<small>' + (H.stag ? 'race clock' : 'elapsed') + '</small>';
+  /* With staggered waves the clock from the first start is nobody's time and read as a wrong
+     result, so the big number is the leader's own: the best finishing time once anyone is in,
+     until then the elapsed time of the runner furthest along. */
+  var shown = T;
+  if (H.stag) {
+    var best = null;
+    H.run.forEach(function (r) { if (r.fin && r.m === -1 && (best === null || r.ft < best)) best = r.ft; });
+    if (best !== null) shown = best; else if (lead) shown = T - lead.off;
+  }
+  $('hr-t').innerHTML = hm(shown) + '<small>' + (H.stag ? 'leader elapsed' : 'elapsed') + '</small>';
   var d = new Date(+H.local + T * 1000), h = d.getUTCHours();
   $('hr-d').textContent = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][d.getUTCDay()] + ', ' + (h % 12 || 12) + ':' + ('0' + d.getUTCMinutes()).slice(-2) + (h < 12 ? ' AM' : ' PM');
   if (document.activeElement !== $('hr-r') || H.on) $('hr-r').value = T / 60;
+  $('hr-r').style.setProperty('--f', Math.max(0, Math.min(1, T / H.span)).toFixed(4));
   $('hr-r').setAttribute('aria-valuetext', hm(T) + ' on the race clock');
 }
 function tower() {
@@ -299,6 +313,8 @@ function yard(reg) {
 }
 /* ------------------------------------------------------------------ runners */
 function faces() {
+  /* a line-up photo whose head the default centre crop would cut, by its UTMB id */
+  var CROP = { '39d5c4b4': '85% 0', '891f16a1': '50% 0' };
   Promise.all([get('/faces.json'), get('/s/index.json')]).then(function (a) {
     var f = (a[0] && a[0].faces) || []; if (!f.length) return;
     if (a[1] && a[1].athletes) $('ppl-t').textContent = num(a[1].athletes) + ' runners have a page here, those who finished and those who stopped.';
@@ -306,7 +322,8 @@ function faces() {
     /* the first five stand as a full width line up, the rest open as a grid under them */
     $('urt-faces').innerHTML = f.map(function (r, i) {
       var n = nm(r.n), big = i < 5, ini = n.split(' ').map(function (w) { return w[0]; }).slice(0, 2).join(''), u = r.i.replace('c_fill,g_face,h_320,w_320', big ? 'c_fill,g_face,h_900,w_640' : 'c_thumb,g_face,z_0.55,h_400,w_370');
-      return '<a class="' + (big ? 'big' : 'sm') + '" href="/a/' + esc(r.p) + '"' + (big ? '' : ' hidden') + '><span class="ph">' + esc(ini) + '<img ' + (big ? 'src' : 'data-src') + '="' + esc(u) + '" alt="" decoding="sync" referrerpolicy="no-referrer" onerror="this.remove()"></span><span class="cp">' + (r.x ? '<em data-n="' + esc(r.x) + '">' + esc(r.x) + '</em>' : '') + '<b>' + esc(n) + '</b></span></a>';
+      var at = big && Object.keys(CROP).filter(function (k) { return u.indexOf('/Members/' + k) > -1; })[0];
+      return '<a class="' + (big ? 'big' : 'sm') + '" href="/a/' + esc(r.p) + '"' + (big ? '' : ' hidden') + '><span class="ph">' + esc(ini) + '<img ' + (big ? 'src' : 'data-src') + '="' + esc(u) + '" alt="" ' + (at ? 'style="object-position:' + CROP[at] + '" ' : '') + 'decoding="sync" referrerpolicy="no-referrer" onerror="this.remove()"></span><span class="cp">' + (r.x ? '<em data-n="' + esc(r.x) + '">' + esc(r.x) + '</em>' : '') + '<b>' + esc(n) + '</b></span></a>';
     }).join('');
     counters($('urt-faces'));
     var b = $('fc-more'); b.hidden = f.length < 6; b.textContent = 'See all ' + f.length;

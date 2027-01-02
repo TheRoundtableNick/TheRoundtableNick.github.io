@@ -722,3 +722,9 @@ body.arch .stabs button[data-s="cheers"]{display:none}
   body.v-dash header .brand{max-width:calc(100vw - 200px)}
   header .stats{margin-left:0;flex:0 0 auto}
 }
+
+/* checkpoint codes that collide shrink to a dot until a zoom clears them */
+.cp-ico.thin{width:6px;height:6px;font-size:0;border-radius:50%}
+/* phones: the header has no room for a fourth control, so neither chip hangs off the edge */
+@media(max-width:900px){#crewlink,#bcastlink{display:none!important}}
+.cp-ico.thin.under{visibility:hidden}

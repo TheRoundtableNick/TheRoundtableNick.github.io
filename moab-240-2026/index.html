@@ -1442,6 +1442,100 @@ function perp(mi){
   return {x:-dy/n, y:dx/n};
 }
 
+/* Checkpoint codes that would print on top of each other give way: finish first,
+   then start, then back from the finish. A loser shrinks to a dot (the marker and
+   its tap target stay) and gets its code back once a zoom clears it. */
+var CP_MARKS=[], CP_TIMER=0, CP_HOOKED=false, THIN_LOGGED=false, THIN_GAP=6;
+function thinFail(e){
+  if(!THIN_LOGGED){ THIN_LOGGED=true; if(window.console) console.warn('label thinning off',e); }
+}
+function thinNear(a,b){
+  return a.left<b.right+THIN_GAP&&a.right+THIN_GAP>b.left
+       &&a.top<b.bottom+THIN_GAP&&a.bottom+THIN_GAP>b.top;
+}
+/* a dot must not paint over a code that was kept */
+function thinCover(els,kept){
+  els.forEach(function(el){
+    if(!el||!el.classList.contains('thin')) return;
+    var r=el.getBoundingClientRect(), x=(r.left+r.right)/2, y=(r.top+r.bottom)/2;
+    if(kept.some(function(k){ return x>k.left-3&&x<k.right+3&&y>k.top-3&&y<k.bottom+3; }))
+      el.classList.add('under');
+  });
+}
+function thinMapCodes(){
+  var els=[];
+  try{
+    els=CP_MARKS.map(function(c){
+      var root=c.m.getElement&&c.m.getElement();
+      return root?root.querySelector('.cp-ico'):null;
+    });
+    els.forEach(function(el){ if(el) el.classList.remove('thin','under'); });
+    var last=CP_MARKS.length-1;
+    var order=CP_MARKS.map(function(c,i){ return i; }).sort(function(a,b){
+      var ra=a===last?0:(a===0?1:2), rb=b===last?0:(b===0?1:2);
+      return ra-rb||b-a;
+    });
+    var kept=[];
+    order.forEach(function(i){
+      var el=els[i]; if(!el) return;
+      /* the text can be wider than its chip: measure both */
+      var r=el.getBoundingClientRect(), g=document.createRange();
+      g.selectNodeContents(el);
+      var t=g.getBoundingClientRect();
+      if(!r.width) return;
+      var box={left:Math.min(r.left,t.left),right:Math.max(r.right,t.right),
+               top:r.top,bottom:r.bottom};
+      if(kept.some(function(k){ return thinNear(box,k); })){ el.classList.add('thin'); return; }
+      if(i===last){
+        /* the finishers' ring sits under the finish code and is wider than it */
+        var cx=(box.left+box.right)/2, cy=(box.top+box.bottom)/2;
+        box={left:Math.min(box.left,cx-17),right:Math.max(box.right,cx+17),
+             top:cy-17,bottom:cy+17};
+      }
+      kept.push(box);
+    });
+    thinCover(els,kept);
+  }catch(e){
+    els.forEach(function(el){ if(el) el.classList.remove('thin','under'); });
+    thinFail(e);
+  }
+}
+function thinSoon(){
+  clearTimeout(CP_TIMER);
+  CP_TIMER=setTimeout(thinMapCodes,40);
+}
+function thinMapStart(){
+  try{
+    if(!CP_HOOKED){
+      CP_HOOKED=true;
+      map.on('zoomend moveend resize viewreset',thinSoon);
+      if(document.fonts&&document.fonts.ready) document.fonts.ready.then(thinSoon);
+    }
+    thinSoon();
+  }catch(e){ thinFail(e); }
+}
+/* the strip prints its codes on one baseline; same rule, measured in the SVG */
+function thinProfile(box,H){
+  var all=[];
+  try{
+    all=[].filter.call(box.querySelectorAll('text.pf-lbl'),function(t){
+      return t.getAttribute('y')===String(H-5); });
+    if(all.length<3) return;
+    all.forEach(function(t){ t.style.visibility=''; });
+    /* station codes in course order, then the start code */
+    var start=all[all.length-1], rest=all.slice(0,-1).reverse();
+    var kept=[];
+    [rest.shift(),start].concat(rest).forEach(function(t){
+      var b=t.getBBox(); if(!b.width) return;
+      var hit=kept.some(function(k){ return b.x<k.x+k.width+THIN_GAP&&b.x+b.width+THIN_GAP>k.x; });
+      if(hit) t.style.visibility='hidden'; else kept.push(b);
+    });
+  }catch(e){
+    all.forEach(function(t){ t.style.visibility=''; });
+    thinFail(e);
+  }
+}
+
 function drawCourse(){
   if(!COURSE||!COURSE.polyline) return;
   var P=COURSE.polyline;
@@ -1455,9 +1549,10 @@ function drawCourse(){
   var rb=raceBrand();
   var marks=[{code:rb.start||'START',
     name:String(rb.subtitle||'Start').split(' to ')[0],mile:0}].concat(LIVE.stations);
+  CP_MARKS=[];
   marks.forEach(function(s){
     var p=atMile(s.mile);
-    L.marker([p.lat,p.lon],{icon:L.divIcon({className:'',
+    var mk=L.marker([p.lat,p.lon],{icon:L.divIcon({className:'',
       html:'<div class="cp-hit"><div class="cp-ico">'+esc(s.code)+'</div></div>',
       iconSize:[44,44],iconAnchor:[22,22]}),
       interactive:true,zIndexOffset:400})
@@ -1465,9 +1560,11 @@ function drawCourse(){
        +(isFinite(p.el)?Math.round(p.el).toLocaleString()+' ft':'--'),
        {className:'cp-lbl',direction:'top',offset:[0,-8]})
      .addTo(map);
+    CP_MARKS.push({m:mk});
   });
   COURSE_BOUNDS=L.latLngBounds(pts);
   fitAction(true);
+  thinMapStart();
 }
 
 /* On a phone the whole 135-mile course renders the field as a single speck. Default to
@@ -1798,6 +1895,9 @@ function drawProfile(){
   s+='</svg>';
   var tip=document.getElementById('ptip');
   box.innerHTML=s; box.appendChild(tip);
+  thinProfile(box,H);
+  if(document.fonts&&document.fonts.status!=='loaded')
+    document.fonts.ready.then(function(){ thinProfile(box,H); });
 
   box.querySelectorAll('.pf-r').forEach(function(c){
     c.addEventListener('click',function(){ select(c.getAttribute('data-bib'),true); });
