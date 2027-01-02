@@ -1,7 +1,8 @@
 /* shell.css: the one shell every page type wears. Header, runner search, footer, type scale,
    color tokens and the table, button and section pieces. Load it AFTER urt.css where a page
    still uses urt.css; it also stands alone (the homepage loads only this).
-   Standard: /bigs-backyard-2025/. Cream page, dark data panels, one orange, Archivo. */
+   Standard: /bigs-backyard-2025/. Cream page, dark masthead and data panels, one orange,
+   condensed italic display over Archivo. */
 @font-face{font-family:'Archivo Black';font-style:normal;font-weight:400;font-display:swap;
   src:url('/fonts/archivo-black-latin.woff2') format('woff2');
   unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
@@ -12,12 +13,20 @@
   src:url('/fonts/archivo-var-latin.woff2') format('woff2');
   unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 
+/* Display face: Barlow Condensed Bold Italic (OFL, fonts/OFL-Barlow.txt). One file answers every
+   weight and style asked of it, so no browser fakes a bold or a second slant. size-adjust makes up
+   for the condensed width, so the sizes written against Archivo Black keep their visual weight. */
+@font-face{font-family:'URT Display';font-style:normal;font-weight:100 900;font-display:swap;size-adjust:120%;
+  src:url('/fonts/barlow-condensed-bold-italic.woff') format('woff')}
+@font-face{font-family:'URT Display';font-style:italic;font-weight:100 900;font-display:swap;size-adjust:120%;
+  src:url('/fonts/barlow-condensed-bold-italic.woff') format('woff')}
+
 :root{
-  --bg:#f7f2ea; --panel:#fffdfa; --ink:#141d26; --ink-2:#4c5764; --ink-3:#647080;
+  --bg:#f7f2ea; --panel:#fffdfa; --ink:#171915; --ink-2:#50544b; --ink-3:#61655b;
   --line:#ebe0d2; --line-2:#dccdb9;
-  --acc:#a83a06; --acc-lift:#8d3005; --acc-bright:#ff7a1a;
-  --dark:#0d131b; --dark-2:#17202b; --dark-line:#273240; --on-dark:#eef2f6; --on-dark-2:#aeb9c6;
-  --display:'Archivo Black','Archivo',-apple-system,'Segoe UI',Arial,sans-serif;
+  --acc:#ab3709; --acc-lift:#8d2d07; --acc-bright:#ff6323;
+  --dark:#121310; --dark-2:#1c1e19; --dark-line:#34372e; --on-dark:#f2f2ea; --on-dark-2:#b9bbb0;
+  --display:'URT Display','Archivo Black','Archivo',-apple-system,'Segoe UI',Arial,sans-serif;
   --sans:'Archivo',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
   --mono:ui-monospace,'SF Mono',SFMono-Regular,Menlo,Consolas,monospace;
   --page:1240px;
@@ -30,34 +39,35 @@ html{scroll-padding-top:80px;-webkit-text-size-adjust:100%}
 body{margin:0;font-family:var(--sans);background:var(--bg);color:var(--ink)}
 
 /* ---- header: one row, 64px, every width ---- */
-.sh-hd{position:sticky;top:0;z-index:60;height:64px;background:var(--bg);border:0;
-  border-bottom:1px solid var(--line-2);display:block;padding:0;backdrop-filter:none}
+.sh-hd{position:sticky;top:0;z-index:60;height:64px;background:var(--dark);border:0;
+  border-bottom:1px solid var(--dark-line);display:block;padding:0;backdrop-filter:none}
 .sh-in{max-width:var(--page);height:100%;margin:0 auto;padding:0 20px;display:flex;align-items:center;gap:26px}
-.sh-logo{display:flex;align-items:center;gap:10px;height:44px;font:400 17px/1 var(--display);letter-spacing:-.01em;
-  color:var(--ink);text-decoration:none;white-space:nowrap}
-.sh-logo:hover{color:var(--ink)}
+.sh-logo{display:flex;align-items:center;gap:10px;height:44px;font:700 23px/1 var(--display);letter-spacing:0;text-transform:uppercase;
+  color:#fff;text-decoration:none;white-space:nowrap}
+.sh-logo:hover{color:#fff}
 .sh-logo svg{width:30px;height:30px;display:block}
-.sh-logo i{font-style:normal;color:var(--acc)}
+.sh-logo i{font-style:normal;color:var(--acc-bright)}
+.sh-hd .sh-logo svg rect+rect{stroke:#4a4e42}
 .sh-hd .sh-nav{display:flex;flex-wrap:nowrap;gap:2px;margin:0;padding:0;max-width:none}
 .sh-hd .sh-nav a{display:flex;align-items:center;height:44px;padding:0 12px;font:600 15px/1 var(--sans);letter-spacing:0;
-  text-transform:none;color:var(--ink-2);background:none;border-radius:0;text-decoration:none;white-space:nowrap;position:relative}
-.sh-hd .sh-nav a:hover{color:var(--ink);background:none}
+  text-transform:none;color:#dcddd3;background:none;border-radius:0;text-decoration:none;white-space:nowrap;position:relative}
+.sh-hd .sh-nav a:hover{color:#fff;background:none}
 .sh-hd .sh-nav a::after{content:"";position:absolute;left:12px;right:12px;bottom:-10px;height:3px;background:transparent}
-.sh-hd .sh-nav a[aria-current]{color:var(--ink);background:none}
+.sh-hd .sh-nav a[aria-current]{color:#fff;background:none}
 .sh-hd .sh-nav a[aria-current]::after{background:var(--acc-bright)}
 .sh-find{margin-left:auto;flex:0 1 290px;min-width:0}
 .sh-tools{display:none;margin-left:auto;gap:2px}
-.sh-tools button{width:44px;height:44px;padding:0;border:0;background:none;color:var(--ink);cursor:pointer;display:grid;place-items:center;border-radius:8px}
-.sh-tools button[aria-expanded=true]{background:var(--ink);color:var(--bg)}
+.sh-tools button{width:44px;height:44px;padding:0;border:0;background:none;color:#fff;cursor:pointer;display:grid;place-items:center;border-radius:8px}
+.sh-tools button[aria-expanded=true]{background:#fff;color:var(--ink)}
 .sh-tools svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
 
 body .sh-hd #urt-search{margin:0;max-width:none;width:100%}
 body .sh-hd #urt-search .urtsw{margin:0;max-width:none}
-body .sh-hd #urt-search #urtsq{width:100%;height:44px;box-sizing:border-box;padding:0 14px 0 40px;margin:0;border:1px solid var(--line-2);border-radius:9px;
-  font:500 16px/1 var(--sans);color:var(--ink);box-shadow:none;
-  background:var(--panel) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23647080' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='m15.5 15.5 5 5'/%3E%3C/svg%3E") no-repeat 12px 50%/19px}
-body .sh-hd #urt-search #urtsq::placeholder{color:var(--ink-3);opacity:1}
-body .sh-hd #urt-search #urtsq:focus{border-color:var(--acc);box-shadow:0 0 0 3px rgba(255,122,26,.25);outline:0}
+body .sh-hd #urt-search #urtsq{width:100%;height:44px;box-sizing:border-box;padding:0 14px 0 40px;margin:0;border:1px solid #55594c;border-radius:6px;
+  font:500 16px/1 var(--sans);color:#fff;box-shadow:none;
+  background:var(--dark-2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23b9bbb0' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='m15.5 15.5 5 5'/%3E%3C/svg%3E") no-repeat 12px 50%/19px}
+body .sh-hd #urt-search #urtsq::placeholder{color:var(--on-dark-2);opacity:1}
+body .sh-hd #urt-search #urtsq:focus{border-color:var(--acc-bright);box-shadow:0 0 0 3px rgba(255,99,35,.35);outline:0}
 body .urtsr{background:var(--panel);border:1px solid var(--line-2);border-radius:10px;box-shadow:0 18px 44px rgba(40,26,12,.2);color:var(--ink);font-family:var(--sans)}
 body .urtsr .urtsh{font:600 13px/1.3 var(--sans);letter-spacing:0;text-transform:none;color:var(--ink-3);padding:12px 14px 6px}
 body .urtsr .urtsh i{color:var(--ink-3)}
@@ -72,28 +82,28 @@ body .urtsr .urtsn,body .urtsr .urtsn span{color:var(--ink-2)} body .urtsr .urts
   .sh-in{padding:0 8px 0 20px;gap:10px}
   .sh-tools{display:flex}
   .sh-hd .sh-nav,.sh-find{display:none}
-  .sh-hd.menu .sh-nav,.sh-hd.find .sh-find{position:absolute;left:0;right:0;top:64px;background:var(--bg);border-bottom:1px solid var(--line-2);
-    box-shadow:0 20px 30px rgba(40,26,12,.14)}
+  .sh-hd.menu .sh-nav,.sh-hd.find .sh-find{position:absolute;left:0;right:0;top:64px;background:var(--dark);border-bottom:1px solid var(--dark-line);
+    box-shadow:0 20px 30px rgba(0,0,0,.3)}
   .sh-hd.menu .sh-nav{display:block;padding:6px 20px 14px}
-  .sh-hd.menu .sh-nav a{height:52px;padding:0;font-size:18px;border-bottom:1px solid var(--line)}
+  .sh-hd.menu .sh-nav a{height:52px;padding:0;font-size:18px;border-bottom:1px solid var(--dark-line)}
   .sh-hd.menu .sh-nav a:last-child{border:0}
   .sh-hd .sh-nav a::after{display:none}
-  .sh-hd.menu .sh-nav a[aria-current]{color:var(--acc)}
+  .sh-hd.menu .sh-nav a[aria-current]{color:var(--acc-bright)}
   .sh-hd.find .sh-find{display:block;padding:12px 20px 14px}
 }
 
 /* ---- pieces ---- */
 .sh-wrap{max-width:var(--page);margin:0 auto;padding:0 20px}
-.sh-h1{font:400 var(--t-h1)/1 var(--display);letter-spacing:-.035em;color:var(--ink);margin:0;text-wrap:balance}
-.sh-h2{font:400 var(--t-h2)/1.04 var(--display);letter-spacing:-.03em;color:var(--ink);margin:0;text-wrap:balance}
+.sh-h1{font:700 var(--t-h1)/.98 var(--display);letter-spacing:-.01em;text-transform:uppercase;color:var(--ink);margin:0;text-wrap:balance}
+.sh-h2{font:700 var(--t-h2)/1.02 var(--display);letter-spacing:-.005em;text-transform:uppercase;color:var(--ink);margin:0;text-wrap:balance}
 .sh-lede{font-size:17px;line-height:1.5;color:var(--ink-2);max-width:62ch;margin:0}
-.sh-btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border:0;border-radius:9px;
-  background:var(--acc-bright);color:#141d26;font:700 16px/1 var(--sans);text-decoration:none;cursor:pointer}
-.sh-btn:hover{background:#ff9140;color:#141d26}
-a.sh-btn2,button.sh-btn2{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 20px;border:1.5px solid var(--ink);border-radius:9px;background:none;
+.sh-btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border:0;border-radius:6px;
+  background:var(--acc-bright);color:var(--ink);font:700 16px/1 var(--sans);text-decoration:none;cursor:pointer}
+.sh-btn:hover{background:#ff8551;color:var(--ink)}
+a.sh-btn2,button.sh-btn2{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 20px;border:1.5px solid var(--ink);border-radius:6px;background:none;
   color:var(--ink);font:650 15.5px/1 var(--sans);text-decoration:none;cursor:pointer}
 .sh-btn2:hover{background:var(--ink);color:var(--bg)}
-.sh-btn3{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 24px;border:0;border-radius:9px;background:var(--ink);color:#fff;font:700 16px/1 var(--sans);text-decoration:none;cursor:pointer}
+.sh-btn3{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 24px;border:0;border-radius:6px;background:var(--ink);color:#fff;font:700 16px/1 var(--sans);text-decoration:none;cursor:pointer}
 .sh-btn3:hover{background:var(--acc);color:#fff}
 .sh-go{display:inline-flex;align-items:center;gap:9px;min-height:44px;padding:0;border:0;background:none;color:var(--acc);font:700 17px/1.2 var(--sans);text-decoration:none;cursor:pointer}
 .sh-go::after{content:"";width:9px;height:9px;border:solid currentColor;border-width:2.5px 2.5px 0 0;transform:rotate(45deg);transition:translate .15s}
@@ -128,9 +138,9 @@ body .vw button{min-height:44px;font-size:14.5px}
 body .cw button{min-height:44px;font-size:14.5px}
 body main.by .byt .nm button{display:inline-flex;align-items:center;min-height:44px;margin:0;padding:0;box-sizing:border-box}
 body .uhead,body .vhead,body .cxhead{padding-top:48px}
-body .uhead h1,body .vhead h1,body .cxhead h1{font-family:var(--display);font-weight:400;font-size:var(--t-h1);line-height:1;letter-spacing:-.035em;margin:8px 0 14px}
+body .uhead h1,body .vhead h1,body .cxhead h1{font-family:var(--display);font-weight:400;font-size:var(--t-h1);line-height:1;letter-spacing:-.01em;text-transform:uppercase;margin:8px 0 14px}
 body .uhead p,body .vhead p,body .cxhead p{font-size:17px;line-height:1.5;color:var(--ink-2);max-width:62ch}
-body .umonth{font:400 24px/1.1 var(--display);letter-spacing:-.02em;color:var(--ink);border-bottom:2px solid var(--ink);margin:44px 0 0;padding-bottom:10px}
+body .umonth{font:700 24px/1.1 var(--display);letter-spacing:0;text-transform:uppercase;color:var(--ink);border-bottom:2px solid var(--ink);margin:44px 0 0;padding-bottom:10px}
 body .udate{font-size:15px;font-weight:650;color:var(--ink)}
 body .uname{font-size:17px;font-weight:700}
 body .umeta{font-size:14px;color:var(--ink-2)}
@@ -148,7 +158,7 @@ body .cxn{font-size:19px}body .cxm{font-size:14px;color:var(--ink-2)}body .cxnot
 /* pace charts were a dark page with their own inline palette: same markup, the site's skin */
 .sh-pace{background:var(--bg);color:var(--ink);font-family:var(--sans)}
 .sh-pace>.wrap{max-width:980px;padding-bottom:70px}
-.sh-pace h1{font:400 var(--t-h1)/1 var(--display);letter-spacing:-.035em;margin:10px 0 14px;color:var(--ink)}
+.sh-pace h1{font:700 var(--t-h1)/1 var(--display);letter-spacing:-.01em;text-transform:uppercase;margin:10px 0 14px;color:var(--ink)}
 .sh-pace h1 span{color:var(--ink)}
 .sh-pace .sh-back{display:inline-flex;align-items:center;min-height:44px;margin-top:26px}
 .sh-pace .lede{font-size:17px;line-height:1.5;color:var(--ink-2)}
@@ -162,3 +172,15 @@ body .cxn{font-size:19px}body .cxm{font-size:14px;color:var(--ink-2)}body .cxnot
 .sh-pace td .mi,.sh-pace td .sp{font:400 13.5px/1.4 var(--sans);color:var(--ink-3)}
 .sh-pace .note{background:none;border:0;border-top:1px solid var(--line-2);border-radius:0;padding:18px 0 0;font-size:15px;color:var(--ink-2);max-width:66ch}
 .sh-pace .note b{color:var(--ink)}
+
+/* ---- display type on pages that carry their own styles (urt.css, runner pages, inline) ----
+   The condensed face needs open tracking; headings go uppercase. */
+html body :is(.byhead h1,.bybar h2,.urt-hero h1,.hero h1){text-transform:uppercase;letter-spacing:-.01em}
+html body :is(.byres .big,.vtally,.sb dd,.one b,.one .r a,.rs td.y,.rs td.t,.tw li b,.fam .n,.hh i,.urt-strip b,.sec){letter-spacing:0}
+/* sentences, names and small data stay in the body face, upright */
+html body :is(.abclaim,.claim,.claim b,.claim strong,.claim span,.claim code,.claim i,.factbody,.byread .l1,.nws b,.cxn,.vname){
+  font-family:var(--sans)!important;font-weight:750;letter-spacing:-.015em}
+body h1{text-transform:uppercase}
+html body .hero h1 span{letter-spacing:0}
+/* condensed numerals stand taller than Archivo Black: give their captions room */
+html body .byres .big{line-height:1}
