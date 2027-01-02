@@ -345,11 +345,20 @@ var CREW_PLANS = ["badwater-135", "ccc", "chianti", "hardrock-100", "high-loneso
     var a = document.createElement('a');
     a.id = 'crewlink';
     a.href = '/crew/' + fam + '/';
-    a.textContent = 'Crew plan: where to be, and when';
-    a.style.cssText = 'display:inline-block;margin:10px 0 0;padding:7px 13px;border-radius:8px;'
+    /* The long label wrapped into a five line block in the phone header. It is now a short
+       chip that never wraps, and on a phone the header row scrolls sideways to reach it. */
+    a.textContent = 'Crew plan';
+    a.title = 'Crew plan: where to be, and when';
+    a.style.cssText = 'display:inline-block;flex:none;white-space:nowrap;align-self:center;margin:0;padding:7px 13px;border-radius:8px;'
       + 'background:rgba(255,122,26,.14);border:1px solid rgba(255,122,26,.4);color:#ff9542;'
       + 'font:600 12.5px/1.2 ui-monospace,monospace;letter-spacing:.4px;text-decoration:none';
     host.appendChild(a);
+    if (!document.getElementById('chiprow')) {
+      var cs = document.createElement('style');
+      cs.id = 'chiprow';
+      cs.textContent = '@media(max-width:900px){header{overflow-x:auto;overflow-y:hidden;scrollbar-width:none}header::-webkit-scrollbar{display:none}}';
+      document.head.appendChild(cs);
+    }
   } catch (e) { /* never let a nav-to-nicety break a live race page */ }
 }());
 
@@ -373,7 +382,7 @@ var BROADCASTS = {"utmb": {"url": "https://live.utmb.world", "label": "UTMB Live
     a.target = '_blank';
     a.rel = 'noopener';
     a.textContent = b.label;
-    a.style.cssText = 'display:inline-block;margin:10px 0 0 8px;padding:7px 13px;'
+    a.style.cssText = 'display:inline-block;flex:none;white-space:nowrap;align-self:center;margin:0;padding:7px 13px;'
       + 'border-radius:8px;background:rgba(53,208,255,.10);border:1px solid '
       + 'rgba(53,208,255,.35);color:#7fd8f7;font:600 12.5px/1.2 ui-monospace,monospace;'
       + 'letter-spacing:.4px;text-decoration:none';

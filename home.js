@@ -22,6 +22,31 @@ function hm(s) { s = Math.max(0, Math.floor(s / 60)); return Math.floor(s / 60) 
 var still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ------------------------------------------------------------------ hero */
+/* The closing chase, read from the official splits: the last checkpoint with 5 to 30 miles
+   still to run where the three eventual podium finishers were within ten minutes of each
+   other on elapsed time. Returns null when the race has no such moment. */
+var WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty'];
+function word(n, cap) { var w = WORDS[n] || String(n); return cap ? w.charAt(0).toUpperCase() + w.slice(1) : w; }
+function chase(L) {
+  var st = L.stations || [], n = st.length, gun = Date.parse(L.first_gun_utc);
+  if (n < 3) return null;
+  var top = L.runners.filter(function (r) { return r.status === 'finished' && r.splits && r.splits.length === n && r.splits.every(function (s) { return s > 0; }); })
+    .sort(function (a, b) { return a.splits[n - 1] - b.splits[n - 1]; }).slice(0, 3);
+  if (top.length < 3) return null;
+  for (var i = n - 2; i >= 0; i--) {
+    var left = Math.round(st[n - 1].mile - st[i].mile);
+    if (left < 5) continue; if (left > 30) break;
+    var e = top.map(function (r) { return r.splits[i]; }), gap = Math.round((Math.max.apply(0, e) - Math.min.apply(0, e)) / 60);
+    if (gap < 1 || gap > 10) continue;
+    var at = top.map(function (r) { return (Date.parse(r.wave_start_utc) - gun) / 1000 + r.splits[i]; }),
+        t = Math.max(0, Math.round(Math.min.apply(0, at) - 300)),
+        end = (Date.parse(top[0].wave_start_utc) - gun) / 1000 + top[0].splits[n - 1];
+    return { left: left, gap: gap, t: t, from: Math.max(0, Math.floor(st[i].mile) - 3), bib: top[0].bib,
+      step: Math.max(1, Math.min(12, Math.round((end - t) / 60 / 100))),
+      say: word(left, 1) + ' miles left. ' + word(gap, 1) + (gap === 1 ? ' minute' : ' minutes') + ' between the three runners who would take the podium.' };
+  }
+  return null;
+}
 var H = null;
 function hero(reg) {
   var slug = $('hero').dataset.race, race = reg.filter(function (r) { return r.slug === slug; })[0];
@@ -47,12 +72,26 @@ function hero(reg) {
     H = { run: run, P: P, lo: lo, hi: hi, span: span + 900, mi: C.total_miles, st: C.stations, local: local, T: 0, rate: span / 120, on: !still, seen: true, x: [] };
     var bl = /([\d,]+) feet below sea level.*? at ([\d,]+) feet/.exec(race.blurb || ''); if (bl) { H.low = bl[1]; H.top = bl[2]; }
     var fin = L.counts.finished, all = L.runners.length;
-    $('hr-h1').innerHTML = fin + ' of ' + all + ' made it. <em>Watch it happen.</em>';
-    $('hr-sub').textContent = race.name + ', ' + race.year + '. Every dot is a runner, placed by official checkpoint times. One of ' + num(reg.length) + ' race replays here. Free, no account.';
-    $('hr-go').href = '/' + slug + '/';
+    /* The race leads, then the one moment worth replaying, taken from the splits. A race
+       with no close finish in its data gets the plain summary and a replay from the gun. */
+    var ch = chase(L), facts = fin + ' of ' + all + ' finished. Every dot is a runner, placed by official checkpoint times.';
+    $('hr-eye').textContent = 'Replay of the ' + race.year + ' race';
+    $('hr-h1').textContent = race.name;
+    $('hr-sub').innerHTML = ch ? '<b>' + esc(ch.say) + '</b> <span>' + esc(facts) + '</span>' : esc(facts + ' One of ' + num(reg.length) + ' race replays here.');
+    var go = $('hr-go'), st = $('hr-st'), ico = go.querySelector('svg').outerHTML;
+    if (ch) {
+      go.href = '/' + slug + '/?t=' + ch.t + '&step=' + ch.step + '&view=' + ch.from + '-' + Math.ceil(C.total_miles) + '&play=1' + (innerWidth > 900 ? '#' + ch.bib : '');
+      go.innerHTML = ico + 'Play the final ' + ch.left + ' miles';
+      st.href = '/' + slug + '/?t=0&play=1'; st.textContent = 'From the start';
+    } else {
+      go.href = '/' + slug + '/?t=0&play=1'; go.innerHTML = ico + 'Play from the start';
+      st.href = '/' + slug + '/'; st.textContent = 'Final results';
+    }
     $('hr-r').max = Math.round(H.span / 60);
     /* open as the first runner reaches the finish, with the rest strung out along the course */
     H.T = Math.min.apply(0, run.filter(function (r) { return r.fin; }).map(function (r) { return r.end; })) + 240;
+    /* when the headline sells a moment, the picture opens on that moment */
+    if (ch) H.T = ch.t + 300;
     how();
     band(); size(); play(H.on); draw(0); tower();
     addEventListener('resize', function () { size(); draw(0); });

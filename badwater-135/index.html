@@ -1469,6 +1469,61 @@ function drawCourse(){
 /* On a phone the whole 135-mile course renders the field as a single speck. Default to
    the stretch of road that actually has runners on it; the toggle restores the overview. */
 var COURSE_BOUNDS=null, VIEW_MODE='action';
+/* Replay camera. The map used to be fitted once, on the final standings, so pressing
+   play left the view on the finish while the field was back at the start. It now follows
+   the field (or keeps the chosen runner in view) until the viewer moves the map by hand;
+   the FULL COURSE / FOLLOW RUNNERS button and FINISH hand the camera back. */
+var CAM_USER=false, CAM_LAST=0, CAM_READY=false, PLAY_STEP=12, CAM_FRAME=null;
+function camBounds(){
+  if(VIEW_MODE!=='action') return COURSE_BOUNDS;
+  if(CAM_FRAME){
+    /* A link can ask for one stretch of the course, such as the last 13 miles. */
+    var fp=[];
+    for(var k=0;k<=24;k++){ var q=atMile(CAM_FRAME[0]+(CAM_FRAME[1]-CAM_FRAME[0])*k/24); fp.push([q.lat,q.lon]); }
+    return L.latLngBounds(fp);
+  }
+  var live=FIELD.filter(function(r){
+    return r.status==='running'||r.status==='due'||r.status==='finished'; });
+  if(!live.length) return COURSE_BOUNDS;
+  var ms=live.map(function(r){ return r.mile; });
+  var lo=Math.min.apply(null,ms), hi=Math.max.apply(null,ms);
+  /* While it plays, keep road ahead of the leaders in the frame so they do not run off
+     the edge between two camera moves. */
+  var ahead=PLAYING?Math.max(3,PLAY_STEP*0.6):0;
+  var padMi=Math.max(2,(hi-lo)*0.12);
+  var from=Math.max(0,lo-padMi), to=Math.min(TOTAL_MI,hi+padMi+ahead), pts=[];
+  for(var i=0;i<=24;i++){ var p=atMile(from+(to-from)*i/24); pts.push([p.lat,p.lon]); }
+  return L.latLngBounds(pts);
+}
+function camInit(){
+  if(CAM_READY||typeof map==='undefined'||!map) return;
+  CAM_READY=true;
+  map.on('dragstart',function(){ CAM_USER=true; });
+  var c=map.getContainer();
+  c.addEventListener('wheel',function(){ CAM_USER=true; },{passive:true});
+  c.addEventListener('touchstart',function(e){ if(e.touches&&e.touches.length>1) CAM_USER=true; },{passive:true});
+  var z=c.querySelector('.leaflet-control-zoom');
+  if(z) z.addEventListener('click',function(){ CAM_USER=true; });
+}
+function camFollow(force){
+  if(typeof map==='undefined'||!map||!COURSE_BOUNDS) return;
+  camInit();
+  if(CAM_USER) return;
+  var sz=map.getSize(); if(!sz.x||!sz.y) return;
+  var now=Date.now();
+  if(!force&&now-CAM_LAST<1000) return;
+  CAM_LAST=now;
+  var r=SEL?byBib(SEL):null, ll=null;
+  if(r&&r.status!=='prestart'){ var p=atMile(r.mile); ll=L.latLng(p.lat,p.lon); }
+  if(force||!ll){
+    var b=camBounds().pad(0.08);
+    if(force||!map.getBounds().contains(b)||Math.abs(map.getZoom()-map.getBoundsZoom(b))>=1){
+      map.fitBounds(b,{animate:!force});
+      return;
+    }
+  }
+  if(ll&&!map.getBounds().pad(-0.15).contains(ll)) map.panTo(ll,{animate:true});
+}
 function actionBounds(){
   var live=FIELD.filter(function(r){
     return r.status==='running'||r.status==='due'||r.status==='finished'; });
@@ -3608,6 +3663,7 @@ function setReplay(ms){
   if(ms==null||ms>=sp.b-30000){ REPLAY_T=null; stopPlay(); }
   else REPLAY_T=Math.max(sp.a-3600000,ms);
   renderAll();
+  camFollow(true);
   if(SEL) openDetail(byBib(SEL));
 }
 function stopPlay(){
@@ -3618,16 +3674,18 @@ function stopPlay(){
 }
 function startPlay(){
   var sp=scrubSpan();
-  if(!isReplay()) REPLAY_T=sp.a;          // replay from the gun
+  if(!isReplay()){ REPLAY_T=sp.a; CAM_USER=false; PLAY_STEP=12; CAM_FRAME=null; }   // replay from the gun
+  CAM_LAST=0;
   PLAYING=true;
   var p=document.getElementById('play');
   p.innerHTML='&#10074;&#10074;'; p.classList.add('on');
   PLAY_TIMER=setInterval(function(){
     var s=scrubSpan();
     /* 12 real minutes of race per second -- a 48h race replays in about 4 minutes. */
-    REPLAY_T=(REPLAY_T||s.a)+12*60000;
+    REPLAY_T=(REPLAY_T||s.a)+PLAY_STEP*60000;
     if(REPLAY_T>=s.b){ setReplay(null); return; }
     renderAll();
+    camFollow(false);
     var cur=SEL?byBib(SEL):null;
     var mk=cur?(cur.mile.toFixed(1)+cur.status+cur.last_station):'';
     if(cur&&mk!==LAST_DRAWER){ LAST_DRAWER=mk; openDetail(cur); }
@@ -4722,6 +4780,7 @@ document.querySelectorAll('.vsw button').forEach(function(b){
   b.addEventListener('click',function(){ setView(b.getAttribute('data-v')); });
 });
 document.getElementById('vmode').addEventListener('click',function(){
+  CAM_USER=false; CAM_FRAME=null;
   VIEW_MODE=(VIEW_MODE==='action')?'course':'action';
   fitAction(false);
 });
@@ -4747,7 +4806,7 @@ document.getElementById('findbtn').addEventListener('click',function(){
   }
   rng.addEventListener('input',function(){ DRAGGING=true; stopPlay(); fromSlider(); });
   rng.addEventListener('change',function(){ DRAGGING=false; fromSlider(); });
-  document.getElementById('snow').addEventListener('click',function(){ setReplay(null); });
+  document.getElementById('snow').addEventListener('click',function(){ CAM_USER=false; CAM_FRAME=null; setReplay(null); });
   document.getElementById('play').addEventListener('click',function(){
     if(PLAYING) stopPlay(); else startPlay(); });
 })();
@@ -4910,6 +4969,23 @@ if('serviceWorker' in navigator){
   /* Deep link: /reports/badwater/#87 opens that runner directly. */
   var hash=(location.hash||'').replace('#','').trim();
   if(hash&&byBib(hash)){ SEL=hash; renderAll(); openDetail(byBib(hash)); }
+  /* Deep link into the replay: ?t=<seconds after the first gun>, and &play=1 starts it.
+     The homepage sends people here mid race, so the clock, the leaderboard and the
+     camera all open on that moment instead of on the final standings. &step=<race
+     minutes per tick> slows a short stretch down enough to watch. */
+  try{
+    var qs=new URLSearchParams(location.search), qt=qs.get('t');
+    if(qt!=null&&/^\d{1,7}$/.test(qt)&&LIVE){
+      CAM_USER=false;
+      var qstep=parseInt(qs.get('step'),10);
+      if(qstep>=1&&qstep<=60) PLAY_STEP=qstep;
+      var qv=/^(\d{1,4})-(\d{1,4})$/.exec(qs.get('view')||'');
+      if(qv&&+qv[2]>+qv[1]) CAM_FRAME=[Math.max(0,+qv[1]),Math.min(TOTAL_MI,+qv[2])];
+      setReplay(gunMs()+parseInt(qt,10)*1000);
+      var calm=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if(qs.get('play')==='1'&&isReplay()&&!calm) startPlay();
+    }
+  }catch(e){ console.error('replay link',e); }
   window.addEventListener('hashchange',function(){
     var b=(location.hash||'').replace('#','').trim();
     if(b&&byBib(b)&&b!==SEL){ SEL=b; renderAll(); openDetail(byBib(b)); }
