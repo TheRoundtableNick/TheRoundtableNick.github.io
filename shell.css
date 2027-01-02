@@ -94,8 +94,8 @@ body .urtsr .urtsn,body .urtsr .urtsn span{color:var(--ink-2)} body .urtsr .urts
 
 /* ---- pieces ---- */
 .sh-wrap{max-width:var(--page);margin:0 auto;padding:0 20px}
-.sh-h1{font:700 var(--t-h1)/.98 var(--display);letter-spacing:-.01em;text-transform:uppercase;color:var(--ink);margin:0;text-wrap:balance}
-.sh-h2{font:700 var(--t-h2)/1.02 var(--display);letter-spacing:-.005em;text-transform:uppercase;color:var(--ink);margin:0;text-wrap:balance}
+.sh-h1{font:700 var(--t-h1)/1.06 var(--display);letter-spacing:-.01em;text-transform:uppercase;color:var(--ink);margin:0;text-wrap:balance}
+.sh-h2{font:700 var(--t-h2)/1.06 var(--display);letter-spacing:-.005em;text-transform:uppercase;color:var(--ink);margin:0;text-wrap:balance}
 .sh-lede{font-size:17px;line-height:1.5;color:var(--ink-2);max-width:62ch;margin:0}
 .sh-btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border:0;border-radius:6px;
   background:var(--acc-bright);color:var(--ink);font:700 16px/1 var(--sans);text-decoration:none;cursor:pointer}
