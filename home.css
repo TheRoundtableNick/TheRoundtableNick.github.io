@@ -25,7 +25,7 @@ body{margin:0;-webkit-font-smoothing:antialiased;line-height:1.5}
 .hr-tower li{display:grid;grid-template-columns:26px 1fr auto;align-items:center;height:36px;border-bottom:1px solid rgba(255,255,255,.18);font-variant-numeric:tabular-nums}
 .hr-tower li b{font-weight:750;font-family:var(--sans);font-size:14px;color:#ff7d47}
 .hr-tower li a{color:#fff;font-weight:650;text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.hr-tower li span{color:#d5dce4}
+.hr-tower li span{color:#d5dce4;white-space:nowrap}
 .hr-ctl{display:grid;grid-template-columns:auto auto 1fr auto;gap:18px;align-items:center;height:92px}
 .hr-ctl button{width:52px;height:52px;border-radius:50%;border:0;background:#fff;color:#121310;display:grid;place-items:center;cursor:pointer;padding:0}
 .hr-ctl button svg{width:24px;height:24px;fill:currentColor}

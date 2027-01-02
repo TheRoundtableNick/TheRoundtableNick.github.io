@@ -41,7 +41,8 @@ function chase(L) {
     var at = top.map(function (r) { return (Date.parse(r.wave_start_utc) - gun) / 1000 + r.splits[i]; }),
         t = Math.max(0, Math.round(Math.min.apply(0, at) - 300)),
         end = (Date.parse(top[0].wave_start_utc) - gun) / 1000 + top[0].splits[n - 1];
-    return { left: left, gap: gap, t: t, from: Math.max(0, Math.floor(st[i].mile) - 3), bib: top[0].bib,
+    /* open: one minute after the last of the three is through, so the board's gaps are this checkpoint's */
+    return { left: left, gap: gap, t: t, open: Math.round(Math.max.apply(0, at)) + 60, from: Math.max(0, Math.floor(st[i].mile) - 3), bib: top[0].bib,
       step: Math.max(1, Math.min(12, Math.round((end - t) / 60 / 100))),
       say: word(left, 1) + ' miles left. ' + word(gap, 1) + (gap === 1 ? ' minute' : ' minutes') + ' between the three runners who would take the podium.' };
   }
@@ -71,6 +72,7 @@ function hero(reg) {
     var local = new Date(gun - 7 * 3600e3);
     H = { run: run, P: P, lo: lo, hi: hi, span: span + 900, mi: C.total_miles, st: C.stations, local: local, T: 0, rate: span / 120, on: !still, seen: true, x: [] };
     H.stag = run.some(function (r) { return r.off > 0; });
+    H.win = run.filter(function (r) { return r.fin; }).sort(function (a, b) { return a.ft - b.ft; })[0];
     var bl = /([\d,]+) feet below sea level.*? at ([\d,]+) feet/.exec(race.blurb || ''); if (bl) { H.low = bl[1]; H.top = bl[2]; }
     var fin = L.counts.finished, all = L.runners.length;
     /* The race leads, then the one moment worth replaying, taken from the splits. A race
@@ -92,7 +94,7 @@ function hero(reg) {
     /* open as the first runner reaches the finish, with the rest strung out along the course */
     H.T = Math.min.apply(0, run.filter(function (r) { return r.fin; }).map(function (r) { return r.end; })) + 240;
     /* when the headline sells a moment, the picture opens on that moment */
-    if (ch) H.T = ch.t + 300;
+    if (ch) H.T = ch.open;
     how();
     size(); play(H.on); draw(0); tower();
     addEventListener('resize', function () { size(); draw(0); });
@@ -209,29 +211,41 @@ function draw(dt) {
     }
   }
   H.c = [on.length, done, out];
-  /* With staggered waves the clock from the first start is nobody's time and read as a wrong
-     result, so the big number is the leader's own: the best finishing time once anyone is in,
-     until then the elapsed time of the runner furthest along. */
+  /* With staggered waves the clock from the first start is nobody's time, so the big number
+     is the winner's own: zero until the winner's wave starts, then up to the winning time.
+     Following whoever was furthest along made it run backward when the lead changed waves. */
   var shown = T;
-  if (H.stag) {
-    var best = null;
-    H.run.forEach(function (r) { if (r.fin && r.m === -1 && (best === null || r.ft < best)) best = r.ft; });
-    if (best !== null) shown = best; else if (lead) shown = T - lead.off;
-  }
-  $('hr-t').innerHTML = hm(shown) + '<small>' + (H.stag ? 'leader elapsed' : 'elapsed') + '</small>';
+  if (H.stag && H.win) shown = Math.max(0, Math.min(H.win.ft, T - H.win.off));
+  $('hr-t').innerHTML = hm(shown) + '<small>' + (H.stag ? (H.win && T < H.win.off ? "winner's wave not started" : 'leader elapsed') : 'elapsed') + '</small>';
   var d = new Date(+H.local + T * 1000), h = d.getUTCHours();
   $('hr-d').textContent = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][d.getUTCDay()] + ', ' + (h % 12 || 12) + ':' + ('0' + d.getUTCMinutes()).slice(-2) + (h < 12 ? ' AM' : ' PM');
   if (document.activeElement !== $('hr-r') || H.on) $('hr-r').value = T / 60;
   $('hr-r').style.setProperty('--f', Math.max(0, Math.min(1, T / H.span)).toFixed(4));
   $('hr-r').setAttribute('aria-valuetext', hm(T) + ' on the race clock');
 }
+/* Seconds runner b was behind runner a at the last checkpoint both have passed by now. Only
+   runners from the same wave compare; anything else has no gap to print. */
+function behind(a, b) {
+  if (a.off !== b.off) return null;
+  for (var i = a.w.length - 1; i > 0; i--) {
+    if (a.w[i][0] > H.T) continue;
+    for (var j = b.w.length - 1; j > 0; j--) if (b.w[j][1] === a.w[i][1] && b.w[j][0] <= H.T) return b.w[j][0] - a.w[i][0];
+  }
+  return null;
+}
 function tower() {
   var a = H.run.filter(function (r) { return r.m === -1 && r.fin; }).sort(function (p, q) { return p.ft - q.ft; }),
-      b = H.run.filter(function (r) { return r.m > 0; }).sort(function (p, q) { return q.m - p.m; }), all = a.length >= 5;
-  var key = H.c.join() + a.concat(b).slice(0, 5).map(function (r) { return r.n + (r.m === -1 ? 'f' : Math.floor(r.m)); }).join();
+      b = H.run.filter(function (r) { return r.m > 0; }).sort(function (p, q) { return Math.abs(q.m - p.m) > 1e-6 ? q.m - p.m : -(behind(p, q) || 0); }), all = a.length >= 5;
+  var top = a.concat(b).slice(0, 5), val = top.map(function (r, i) {
+    /* second and third show the gap to the leader, unless there is no real one to show */
+    var d = !all && (i === 1 || i === 2) ? behind(top[0], r) : null, min = d === null ? 0 : Math.round(d / 60);
+    if (min >= 1) return '+' + (min < 60 ? min + ' min' : hm(min * 60));
+    return r.m === -1 ? hm(r.ft) : 'mile ' + Math.floor(r.m);
+  });
+  var key = H.c.join() + top.map(function (r, i) { return r.n + val[i]; }).join();
   if (key === H.key) return; H.key = key;
-  $('hr-tower').innerHTML = '<h2>' + (all ? 'Finishers, by official time' : 'Furthest along the course') + '</h2><ol>' + a.concat(b).slice(0, 5).map(function (r, i) {
-    return '<li><b>' + (i + 1) + '</b><a>' + esc(r.n) + '</a><span>' + (r.m === -1 ? hm(r.ft) : 'mile ' + Math.floor(r.m)) + '</span></li>';
+  $('hr-tower').innerHTML = '<h2>' + (all ? 'Finishers, by official time' : 'Furthest along the course') + '</h2><ol>' + top.map(function (r, i) {
+    return '<li><b>' + (i + 1) + '</b><a>' + esc(r.n) + '</a><span>' + val[i] + '</span></li>';
   }).join('') + '</ol>';
   $('hr-cnt').innerHTML = [['On course', H.c[0]], ['Finished', H.c[1]], ['Stopped', H.c[2]]].map(function (x) { return '<div><b>' + x[1] + '</b>' + (x[0] === 'Stopped' ? '× ' : '') + x[0] + '</div>'; }).join('');
 }

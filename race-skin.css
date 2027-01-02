@@ -724,7 +724,16 @@ body.arch .stabs button[data-s="cheers"]{display:none}
 }
 
 /* checkpoint codes that collide shrink to a dot until a zoom clears them */
-.cp-ico.thin{width:6px;height:6px;font-size:0;border-radius:50%}
+.cp-ico.thin{box-sizing:border-box;width:9px;height:9px;font-size:0;border-radius:50%;background:#ff6323;border:1.5px solid #fff;box-shadow:0 0 0 2px rgba(0,0,0,.65)}
 /* phones: the header has no room for a fourth control, so neither chip hangs off the edge */
 @media(max-width:900px){#crewlink,#bcastlink{display:none!important}}
 .cp-ico.thin.under{visibility:hidden}
+/* finished race, FINAL state: no live furniture (all of it returns in replay) */
+body.fin-view .chip[data-f="run"],body.fin-view .chip[data-f="fin"]{display:none}
+body.fin-view #sort-mi{visibility:hidden}
+body.fin-view #sort-eta{font-size:0;pointer-events:none;text-decoration:none;border:0}
+body.fin-view #sort-eta::after{content:"Time";font-size:12px}
+body.fin-view .row .mi.done,body.fin-view .row .mi.out+.eta{visibility:hidden}
+body.fin-view .row .mi.out::after{content:"last mile";display:block;font:400 12px/1.2 var(--sans);color:var(--dim);white-space:nowrap}
+.finbadge{position:absolute;left:0;top:0;transform:translate(-50%,calc(-100% - 16px));white-space:nowrap;pointer-events:none;padding:5px 9px;border:1px solid #ff6323;border-radius:12px;background:#121310;color:#fff;font:700 12px/1 var(--sans);box-shadow:0 2px 8px rgba(0,0,0,.55)}
+.dnfx{position:absolute;left:5px;top:3px;width:12px;font:700 15px/12px var(--sans);text-align:center;color:#e4e5da;pointer-events:none;text-shadow:0 0 2px #000,0 0 3px #000,0 0 4px #000}

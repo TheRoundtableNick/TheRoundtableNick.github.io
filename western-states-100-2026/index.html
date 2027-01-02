@@ -1752,8 +1752,28 @@ function drawPack(grp){
 }
 
 var LAST_DRAW='';
+/* FINAL state only: how many finished, and a quiet X at each station where
+   runners who did not finish were last timed. Nothing here is estimated. */
+function drawFinalMarks(){
+  var n=0, at={};
+  FIELD.forEach(function(r){
+    if(r.status==='finished') n++;
+    else if((r.status==='dnf'||r.status==='cutoff')&&r.last_station>=0&&ST_MILES[r.last_station]>0)
+      at[r.last_station]=1;
+  });
+  function put(mile,html,z){
+    var p=atMile(mile);
+    L.marker([p.lat,p.lon],{icon:L.divIcon({className:'',html:html,iconSize:[0,0]}),
+      interactive:false,keyboard:false,zIndexOffset:z}).addTo(runnerLayer);
+  }
+  Object.keys(at).forEach(function(i){
+    put(ST_MILES[i],'<div class="dnfx">&times;</div>',500);
+  });
+  if(n) put(TOTAL_MI,'<div class="finbadge">'+n.toLocaleString()+' finished</div>',1000);
+}
 function drawRunners(force){
-  var sig=map.getZoom()+'|'+SEL+'|'+Object.keys(FAVS).sort().join(',')+'|'
+  var done=finalView();
+  var sig=done+'|'+map.getZoom()+'|'+SEL+'|'+Object.keys(FAVS).sort().join(',')+'|'
     +FIELD.map(function(r){ return r.bib+':'+r.mile.toFixed(1)+':'+r.status; }).join('');
   if(!force&&sig===LAST_DRAW) return;
   LAST_DRAW=sig;
@@ -1761,6 +1781,8 @@ function drawRunners(force){
   var live=FIELD.filter(function(r){
     return r.status!=='prestart' && r.status!=='dnf';
   });
+  /* a finished race keeps dots only for the runners the viewer picked */
+  if(done){ drawFinalMarks(); live=live.filter(function(r){ return SEL===r.bib||FAVS[r.bib]; }); }
   /* Bucket by position, tightening as the map zooms in so packs break apart naturally. */
   var z=map.getZoom(), bucket=z>=13?0.08:(z>=11?0.25:0.6);
   var buckets={};
@@ -2103,8 +2125,8 @@ function rowHtml(r,idx,rows){
       +'<div class="pos'+(pos===1?' p1':'')+'">'+pos+'</div>'
       +'<div class="who"><b>'+(FAVS[r.bib]?'<span style="color:var(--fav)">&#9733;</span> ':'')
         +esc(r.name)+badge+'</b>'
-      +'<span>#'+esc(r.bib)+' &middot; '+esc(r.country)+' &middot; '+esc(r.age)
-        +esc((r.sex||'').toUpperCase())+(r.avg_mph?' &middot; '+r.avg_mph+' mph':'')
+      +'<span>'+['#'+esc(r.bib), esc(r.country||''), esc(r.age||'')+esc((r.sex||'').toUpperCase()),
+          r.avg_mph?r.avg_mph+' mph':''].filter(Boolean).join(' &middot; ')
         +(r.momentum_label&&r.momentum_label!=='−'?' &middot; <span style="color:'+(r.momentum_label==='▲'?'var(--go)':'var(--warn)')+'">'
           +r.momentum_label+' '+(r.momentum_pct?Math.abs(r.momentum_pct).toFixed(0)+'%':'')+'</span>':'')
         +vetTag(r)+'</span></div>'
@@ -2207,8 +2229,9 @@ function openDetail(r){
   var d=document.getElementById('detail');
   document.getElementById('d-name').textContent=r.name;
   var loc=[r.city,r.state,r.country].filter(Boolean).join(', ');
-  document.getElementById('d-sub').innerHTML='BIB '+esc(r.bib)+' &middot; '+esc(r.age)
-    +esc((r.sex||'').toUpperCase())+' &middot; '+esc(loc)+' &middot; wave '+esc(r.wave);
+  document.getElementById('d-sub').innerHTML=['BIB '+esc(r.bib),
+    esc(r.age||'')+esc((r.sex||'').toUpperCase()), esc(loc),
+    r.wave&&String(r.wave)!=='0'?'wave '+esc(r.wave):''].filter(Boolean).join(' &middot; ');
   var sb=document.getElementById('d-share');
   sb.classList.remove('done');
   sb.onclick=function(){
@@ -2694,7 +2717,8 @@ function renderDash(){
   h+='<div class="strip">'
     +sbox('Race Clock', el<0?'PRE':fmtHMS(el), el<0?'first gun 8:00 PM PT':'since first gun','var(--hot2)','d-clock')
     +sbox('Field', String(R.length), Object.keys(nations).length+' nations &middot; '+men+'M / '+women+'F','')
-    +sbox('On Course', String(act.length), started.length? 'of '+started.length+' started':'not started yet','var(--cool)')
+    +(finalView()? sbox('Starters', String(started.length), 'in this race','var(--cool)')
+      : sbox('On Course', String(act.length), started.length? 'of '+started.length+' started':'not started yet','var(--cool)'))
     +sbox('Finished', String(fin.length), fin.length? 'fastest '+esc(fin.sort(function(a,b){return a.splits[a.splits.length-1]-b.splits[b.splits.length-1];})[0].finish_time):'none yet','var(--go)')
     +sbox('Out', String(out.length), out.length? pct(out.length,started.length)+'% of starters':'no DNFs','var(--dead)')
     +sbox('48h Cutoff', el<0?'48:00':fmtHMS(Math.max(0,cutLeft)), cutLeft>0?'remaining':'CLOSED',
@@ -3835,7 +3859,9 @@ function applyBrand(){
 function renderHead(){
   var c={};
   FIELD.forEach(function(r){ c[r.status]=(c[r.status]||0)+1; });
-  document.getElementById('s-run').textContent=(c.running||0)+(c.due||0);
+  var done=finalView(), run=document.getElementById('s-run');
+  run.parentNode.querySelector('u').textContent=done?'Starters':'On Course';
+  run.textContent=done?FIELD.length-(c.prestart||0):(c.running||0)+(c.due||0);
   document.getElementById('s-fin').textContent=c.finished||0;
   document.getElementById('s-dnf').textContent=(c.dnf||0)+(c.cutoff||0);
 }
@@ -4464,6 +4490,16 @@ function pushToast(r,head,sub,isLastFinisher){
 }
 /* A finished race in its final state: nothing is replaying. */
 function finalView(){ return isArchive()&&!isReplay(); }
+function finChrome(){
+  var done=finalView();
+  document.body.classList.toggle('fin-view',done);
+  /* the status filters are hidden there, so never leave one applied */
+  if(done&&(FILTER==='run'||FILTER==='fin')){
+    FILTER='all';
+    [].forEach.call(document.querySelectorAll('.chip[data-f]'),function(c){
+      c.classList.toggle('on',c.getAttribute('data-f')==='all'); });
+  }
+}
 var PODIUM_HTML='';
 function renderPodium(){
   var el=document.getElementById('podium'); if(!el) return;
@@ -4493,6 +4529,7 @@ function renderAll(){
   SEGCACHE={};
   if(!LIVE) return;
   FIELD=fieldAt(nowMs());
+  finChrome();
   renderHead(); renderScrub(); renderPodium();
   if(VIEW==='dash'){ renderDash(); return; }
   drawRunners(); renderList(); drawProfile();
