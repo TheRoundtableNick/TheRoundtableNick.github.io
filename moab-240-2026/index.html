@@ -1013,6 +1013,8 @@ table.dt td.n{text-align:right}
   #follow-sidebar{width:100%;right:-100%;bottom:0;border-left:0;border-top:1px solid var(--line);
     top:auto;padding:10px 12px}
 }
+/* finished race: nothing to cheer or be notified about, and no server to take it */
+body.arch .cheer,body.arch #wallhost,body.arch #notif-go,body.arch #notif-msg{display:none!important}
 </style>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/favicon.svg">
@@ -4472,6 +4474,7 @@ async function load(first){
       }
     }
     if(first){ initStations(); initUnits(); applyBrand(); drawCourse(); }
+    if(first&&j.archived) document.body.classList.add('arch');
     var firstFit=first;
     renderAll();
     /* The field is only known after renderAll, so the initial zoom-to-runners

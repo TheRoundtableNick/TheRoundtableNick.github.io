@@ -70,6 +70,7 @@ function hero(reg) {
     /* The race clock in the race's own time zone. Badwater runs in California in July, UTC minus 7. */
     var local = new Date(gun - 7 * 3600e3);
     H = { run: run, P: P, lo: lo, hi: hi, span: span + 900, mi: C.total_miles, st: C.stations, local: local, T: 0, rate: span / 120, on: !still, seen: true, x: [] };
+    H.stag = run.some(function (r) { return r.off > 0; });
     var bl = /([\d,]+) feet below sea level.*? at ([\d,]+) feet/.exec(race.blurb || ''); if (bl) { H.low = bl[1]; H.top = bl[2]; }
     var fin = L.counts.finished, all = L.runners.length;
     /* The race leads, then the one moment worth replaying, taken from the splits. A race
@@ -202,7 +203,9 @@ function draw(dt) {
     }
   }
   H.c = [on.length, done, out];
-  $('hr-t').innerHTML = hm(T) + '<small>elapsed</small>';
+  /* With staggered waves this clock runs from the first start, so it is not any one
+     runner's elapsed time; calling it that put 20:53 beside a 20:53 winner who was still out. */
+  $('hr-t').innerHTML = hm(T) + '<small>' + (H.stag ? 'race clock' : 'elapsed') + '</small>';
   var d = new Date(+H.local + T * 1000), h = d.getUTCHours();
   $('hr-d').textContent = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][d.getUTCDay()] + ', ' + (h % 12 || 12) + ':' + ('0' + d.getUTCMinutes()).slice(-2) + (h < 12 ? ' AM' : ' PM');
   if (document.activeElement !== $('hr-r') || H.on) $('hr-r').value = T / 60;
